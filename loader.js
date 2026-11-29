@@ -29,7 +29,11 @@
     if (busy || has || !cur) return; if (!navigator.onLine) { if (manual) tip('ออฟไลน์อยู่ ตรวจอัปเดตไม่ได้'); return; }
     busy = true; if (manual && btn) btn.classList.add('spin');
     google.script.run.withSuccessHandler(function (h) { busy = false; if (btn) btn.classList.remove('spin'); try { localStorage.setItem(key, h); } catch (e) {}
-      if (h !== cur) { has = true; paint(); if (manual) tip('มีเวอร์ชันใหม่ แตะปุ่มสีเหลืองเพื่ออัปเดต'); } else if (manual) tip('✓ เป็นเวอร์ชันล่าสุดแล้ว'); })
+      var found = function () { has = true; paint(); if (manual) tip('มีเวอร์ชันใหม่ แตะปุ่มสีเหลืองเพื่ออัปเดต'); };
+      if (h !== cur) { found(); return; }
+      /* หน้าเว็บเท่าเดิม → ตรวจโค้ดระบบ (core) ของหน้าครูด้วย เพราะ Apps Script อาจอัปเดตเฉพาะ Core */
+      var fb = window.SE_FB, cs = fb && fb.coreStale ? fb.coreStale() : Promise.resolve(false);
+      cs.then(function (st) { if (st) found(); else if (manual) tip('✓ เป็นเวอร์ชันล่าสุดแล้ว'); }); })
       .withFailureHandler(function () { busy = false; if (btn) btn.classList.remove('spin'); if (manual) tip('ตรวจอัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง'); }).getPage(page);
   }
   setInterval(function () { check(false); }, 30 * 60 * 1000);

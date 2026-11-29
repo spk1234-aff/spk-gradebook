@@ -7,7 +7,7 @@
   var TEACHER = 'sattrawood@sopit.ac.th', STU = 'stu.sirearth.app', SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var isAdmin = /admin/i.test(location.pathname);
   var FB = window.SE_FB = { on: true, admin: isAdmin };
-  var boot = null, coreP = null, auth = null, db = null;
+  var boot = null, coreP = null, auth = null, db = null, coreRan = null;   // coreRan = โค้ดระบบที่กำลังทำงานอยู่ในหน้านี้
 
   function load(src) {
     return new Promise(function (ok, bad) {
@@ -41,7 +41,7 @@
   function core() {
     if (coreP) return coreP;
     coreP = Promise.all([fb(), window.SE_CORE_FACTORY ? null : coreCode()]).then(function (a) {
-      if (a[1] && !window.SE_CORE_FACTORY) runCode(a[1]);
+      if (a[1] && !window.SE_CORE_FACTORY) { runCode(a[1]); coreRan = a[1]; }
       var c = window.SE_CORE || (window.SE_CORE = window.SE_CORE_FACTORY());
       return c.start(db).then(function () { return c; });
     });
@@ -117,6 +117,13 @@
     var a = remote('getPage', [page], null).then(function (h) { var o = get('gb_page_' + page); if (!h || h === o) return false; put('gb_page_' + page, h); return !!o; });
     var b = !isAdmin ? false : remote('getCore', [], null).then(function (t) { var o = get('se_core'); if (!t || t === o) return false; put('se_core', t); return !!o; });
     return Promise.all([a, b]).then(function (r) { return r[0] || r[1]; }, function () { return false; });
+  };
+  /** ปุ่มอัปเดตบนแถบหัว (ครู): โค้ดระบบที่ใช้อยู่เก่ากว่าบนเซิร์ฟเวอร์ไหม · ถ้าใหม่กว่า เก็บไว้ให้โหลดหน้าใหม่แล้วใช้ทันที */
+  FB.coreStale = function () {
+    if (!isAdmin || !coreRan) return Promise.resolve(false);
+    return remote('getCore', [], null).then(function (t) {
+      if (!t) return false; try { localStorage.setItem('se_core', t); } catch (e) {} return t !== coreRan;
+    }, function () { return false; });
   };
   /** นักเรียน: อ่านหน้าของตัวเองใหม่ (ยังเข้าสู่ระบบอยู่ในแท็บนี้) */
   function studentResume() {
