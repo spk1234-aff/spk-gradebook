@@ -6,12 +6,37 @@
       .replace(/https:\/\/script\.google\.com\/[^"'\s<>]*?\/exec/g, './')
       .replace(/<head>/i, '<head><script src="api-fb.js"><\/script>');
   }
-  function show(h) { shown = true; document.open(); document.write(fix(h)); document.close(); }
+  function show(h) { shown = true; cur = h; document.open(); document.write(fix(h)); document.close(); when(addUpd); }
+  /* ปุ่มอัปเดตบนแถบหัว (ข้างปุ่มจัดการระบบ/ออกจากระบบ): แตะเพื่อตรวจ · มีเวอร์ชันใหม่ = สีเหลือง + จุดแดง แตะเพื่อโหลดหน้าใหม่ */
+  var cur = null, has = false, btn = null, busy = false;
+  function tip(t) { var el = document.getElementById('seUpdTip'); if (!el) { el = document.createElement('div'); el.id = 'seUpdTip'; document.body.appendChild(el); } el.textContent = t; clearTimeout(tip._t); tip._t = setTimeout(function () { el.remove(); }, 2600); }
+  function paint() { if (!btn) return; btn.className = 'icon-btn' + (has ? ' has' : ''); btn.title = has ? 'มีเวอร์ชันใหม่ แตะเพื่ออัปเดต' : 'ตรวจหาอัปเดต'; btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = '<span class="ic">🔄</span>' + (has ? '<span class="lbl">อัปเดต</span><span class="dot"></span>' : ''); }
+  function addUpd() {
+    var bar = document.querySelector('.topbar .in'); if (document.getElementById('seUpd')) return; if (!bar) { addUpd.n = (addUpd.n || 0) + 1; if (addUpd.n < 20) setTimeout(addUpd, 300); return; }
+    var st = document.createElement('style');
+    st.textContent = '#seUpd{position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:20px}#seUpd.has{background:#ffd966!important;color:#3a2b05!important;font-weight:700;animation:seUpdP 1.6s ease-in-out infinite}#seUpd .lbl{font-size:15px;margin-left:4px;white-space:nowrap}#seUpd .dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e03131;border:2px solid #fff}#seUpd.spin .ic{display:inline-block;animation:seUpdS 1s linear infinite}@keyframes seUpdP{50%{box-shadow:0 0 0 5px rgba(255,217,102,.5)}}@keyframes seUpdS{to{transform:rotate(360deg)}}@media (min-width:600px){#seUpd.has{width:auto;padding:0 10px}}@media (max-width:599px){#seUpd .lbl{display:none}}#seUpdTip{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:2000;background:#1d2433;color:#fff;border-radius:12px;padding:4px 14px;font-size:15px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}';
+    document.head.appendChild(st);
+    btn = document.createElement('button'); btn.type = 'button'; btn.id = 'seUpd';
+    var ref = document.getElementById('uMgB') || document.getElementById('logoutBtn') || document.getElementById('logout');
+    bar.insertBefore(btn, ref && ref.parentNode === bar ? ref : null); paint();
+    btn.onclick = function (e) { e.stopPropagation(); if (has) { btn.innerHTML = '<span class="lbl" style="display:inline">กำลังอัปเดต…</span>'; location.reload(); } else check(true); };
+  }
+  function check(manual) {
+    if (busy || has || !cur) return; if (!navigator.onLine) { if (manual) tip('ออฟไลน์อยู่ ตรวจอัปเดตไม่ได้'); return; }
+    busy = true; if (manual && btn) btn.classList.add('spin');
+    google.script.run.withSuccessHandler(function (h) { busy = false; if (btn) btn.classList.remove('spin'); try { localStorage.setItem(key, h); } catch (e) {}
+      if (h !== cur) { has = true; paint(); if (manual) tip('มีเวอร์ชันใหม่ แตะปุ่มสีเหลืองเพื่ออัปเดต'); } else if (manual) tip('✓ เป็นเวอร์ชันล่าสุดแล้ว'); })
+      .withFailureHandler(function () { busy = false; if (btn) btn.classList.remove('spin'); if (manual) tip('ตรวจอัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง'); }).getPage(page);
+  }
+  setInterval(function () { check(false); }, 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
   function when(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
   var cached = null; try { cached = localStorage.getItem(key); } catch (e) {}
   google.script.run.withSuccessHandler(function (h) {
     try { localStorage.setItem(key, h); } catch (e) {}
     if (!shown) when(function () { show(h); });
+    else if (cur && h !== cur) { has = true; paint(); }
   }).withFailureHandler(function () {
     if (!shown) when(function () { var el = document.getElementById('ld'); if (el) el.innerHTML = 'โหลดไม่สำเร็จ<br><button onclick="location.reload()">ลองใหม่</button>'; });
   }).getPage(page);
