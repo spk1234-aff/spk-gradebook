@@ -2856,7 +2856,7 @@ function backupFirebaseToSheet() {
     var old = sh.getLastRow() ? sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getDisplayValues()[0].map(norm_).filter(String) : [];
     var head = old.slice(); t.headers.forEach(function (h) { if (head.indexOf(h) < 0) head.push(h); });
     if (!head.length) head = ['(ว่าง)'];
-    var vals = [head].concat(t.objs().map(function (o) { return head.map(function (h) { return o[h] == null ? '' : o[h]; }); }));
+    var vals = [head].concat(t.objs().map(function (o) { return head.map(function (h) { var v = o[h] == null ? '' : o[h]; return typeof v === 'string' && v.length > 49000 ? '(ยาว ' + v.length + ' ตัวอักษร เกินช่องชีต — ข้อมูลเต็มอยู่ในไฟล์สำรองรายวัน .json)' : v; }); }));   // ช่องชีตรับได้ 50,000 ตัวอักษร (เช่น ร่างผลตรวจของ Claude)
     sh.clearContents();
     sh.getRange(1, 1, vals.length, head.length).setNumberFormat('@').setValues(vals);
   };

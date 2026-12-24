@@ -2370,6 +2370,21 @@ function homeTop(subs) {
 }
 function subStu(s) { var a = []; s.rooms.forEach(function (r) { a = a.concat(s.students[r] || []); }); return a; }
 /** แจ้งเตือนรวมทุกรายวิชาของภาคเรียนนี้ (นับทุกห้อง) */
+/* 💾 เตือนในหน้าแรกเมื่อไม่ได้สำรองข้อมูลเกิน 2 วัน หรือสำรองไม่สำเร็จ (ตรวจวันละครั้งต่อเครื่อง · ถ้ามีปัญหา ตรวจทุกครั้งที่เปิด) */
+var BAKW = '';
+function bakRow() {
+  var old = $('hBak'); if (old) old.remove(); if (!BAKW) return;
+  $('hAlerts').insertAdjacentHTML('afterbegin', '<button type="button" class="hal u" id="hBak"><span class="dot"></span><span class="n"><b>💾 ' + esc(BAKW) + '</b><small>แตะเพื่อเปิดหน้าจัดการระบบ แล้วกดสำรองเดี๋ยวนี้</small></span><span class="go">›</span></button>');
+  $('hBak').onclick = function () { if (!confirmLeave()) return; showTab('mg'); load(); };
+}
+function bakCheck() {
+  if (lsg('se-bak') === today()) return;
+  callP('adminBackupInfo', [TOK]).then(function (b) {
+    var d = String(b.last || '').slice(0, 10), days = d ? Math.floor((new Date(today()) - new Date(d)) / 864e5) : 99;
+    BAKW = days > 2 ? (d ? 'ไม่ได้สำรองข้อมูลมา ' + days + ' วันแล้ว' : 'ยังไม่เคยสำรองข้อมูล') : b.err ? 'การสำรองข้อมูลครั้งล่าสุดมีปัญหา' : '';
+    if (!BAKW) lss('se-bak', today()); bakRow();
+  }).catch(function () {});
+}
 function renderAlerts(subs) {
   var L = [], open = 0, now = Date.now();
   subs.forEach(function (s) {
@@ -2393,6 +2408,7 @@ function renderAlerts(subs) {
   $('hAlerts').innerHTML = L.length ? L.slice(0, 12).map(function (a, k) {
     return '<button type="button" class="hal ' + a.lv + '" data-k="' + k + '"><span class="dot"></span><span class="n"><b>' + esc(a.x.x) + '</b><small>' + hIcon(a.it) + ' ' + esc(a.it.name) + (multi ? ' · ' + esc(a.s.code + ' ' + a.s.name) : '') + '</small></span><span class="go">›</span></button>';
   }).join('') + (L.length > 12 ? '<div class="empty">และอีก ' + (L.length - 12) + ' เรื่อง — ดูในรายวิชาด้านล่าง</div>' : '') : '<div class="empty">🎉 ไม่มีอะไรค้าง ทุกงานเรียบร้อย</div>';
+  bakRow();
   $('hAlerts').querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var a = L[+b.dataset.k]; if (!confirmLeave()) return; if (a.s !== SUB) selSub(a.s); goItem(a.it.id, a.x.w); }; });
 }
 function renderSubs(subs) {
@@ -6000,7 +6016,7 @@ if ($('omrPick')) $('omrPick').onclick = function () {
 };
 
 var _start0 = start;
-start = function (d) { _start0(d); setTimeout(spkAuto, 1500); };
+start = function (d) { _start0(d); setTimeout(spkAuto, 1500); setTimeout(bakCheck, 5000); };
 </script>
 </body>
 </html>
