@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Sir'Earth Class</title>
+<link rel="icon" type="image/png" href="https://spk1234-aff.github.io/spk-gradebook/icon-96.png">
+<link rel="apple-touch-icon" href="https://spk1234-aff.github.io/spk-gradebook/icon-180.png">
+<link rel="manifest" href="https://spk1234-aff.github.io/spk-gradebook/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Sir'Earth Class">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1d4ed8;--primary-soft:#e8efff;--navy:#1e3a8a;--gold:#f59e0b;--bg:#f4f6fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--stripe:#f8fafc;
+--ok:#16a34a;--oksoft:#dcfce7;--late:#d97706;--latesoft:#fef3c7;--abs:#dc2626;--abssoft:#fee2e2;--leave:#7c3aed;--leavesoft:#ede9fe;--act:#0284c7;--actsoft:#e0f2fe;--top-h:60px;
+--brand:var(--primary);--soft:var(--primary-soft);--bad:var(--abs);--badsoft:var(--abssoft);--warn:var(--late);--warnsoft:var(--latesoft)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:calc(var(--top-h) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Kanit',system-ui,sans-serif;font-weight:400;font-size:16px;line-height:1.55;padding-top:calc(var(--top-h) + env(safe-area-inset-top,0px))}
+body.nav-on{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+b,strong{font-weight:600}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nw{white-space:nowrap;display:inline!important;font:inherit!important;color:inherit!important;background:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important}
+h1,h2,h3,.sec{text-wrap:balance}
+button{font:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card-title{display:flex;align-items:center;gap:8px;font-weight:500;font-size:17px;margin:0 0 12px;color:var(--navy)}
+.card-title .ic{color:var(--primary)}
+
+/* แถบบน */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(var(--top-h) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0;background:#fff;border-bottom:1px solid var(--line)}
+.topbar .in{max-width:680px;height:100%;margin:0 auto;display:flex;align-items:center;gap:10px}
+.topbar .lg{width:38px;height:38px;object-fit:contain;flex:none;border-radius:10px;box-shadow:0 2px 6px rgba(29,78,216,.25)}
+.topbar .tt{flex:1;min-width:0;line-height:1.2}
+.topbar .tt b{display:block;font-size:17px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .tt small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{flex:none;width:42px;height:42px;border-radius:12px;border:0;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.icon-btn .ic{width:20px;height:20px} .icon-btn:active{background:var(--primary-soft)} .icon-btn.busy .ic{animation:sp .8s linear infinite}
+
+/* แถบล่าง */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.bottom-nav .in{max-width:680px;margin:0 auto;display:flex}
+.bottom-nav button{flex:1 1 0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--muted);padding:4px}
+.bottom-nav button .e{font-size:22px;line-height:1.15;filter:grayscale(.15)}
+.bottom-nav button.on{color:var(--primary);font-weight:500}
+.bottom-nav button:disabled{opacity:.35}
+
+/* เข้าสู่ระบบ */
+.brand{text-align:center;padding:18px 0 16px}
+.brand img{width:84px;height:auto;display:block;margin:0 auto 10px} .brand img.app{width:92px;border-radius:22px;box-shadow:0 8px 22px rgba(29,78,216,.28)} .brand .tag2{font-size:13.5px;color:var(--muted);margin-top:4px}
+.brand .org{font-size:14px;color:var(--muted)} .brand h1{font-size:26px;font-weight:600;color:var(--navy);margin:2px 0 0}
+label{display:flex;align-items:center;gap:6px;font-weight:500;margin:14px 0 6px;font-size:15px}
+label .ic{color:var(--primary)}
+input{width:100%;font:inherit;font-size:22px;letter-spacing:3px;padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;text-align:center;background:#fff;outline:none;color:var(--ink)}
+input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(29,78,216,.18)}
+input::placeholder{color:#a3afc0;letter-spacing:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:9px 16px;background:var(--primary);color:#fff;white-space:nowrap;font-weight:500;text-decoration:none}
+.btn:hover{filter:brightness(.93)} .btn:disabled{opacity:.6}
+.btn.block{width:100%;margin-top:18px;padding:12px;font-size:17px}
+.btn.ghost{background:#fff;color:var(--primary);border-color:#cbd5e1}
+.msg{margin-top:10px;color:var(--abs);text-align:center;min-height:1.4em;font-weight:500}
+.hint{font-size:13.5px;color:var(--muted);text-align:center;margin-top:4px}
+
+/* หน้าแรก */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy),var(--primary));color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
+.hero:after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .who{display:flex;align-items:center;gap:12px;position:relative}
+.hero .av{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.hero .n{font-size:20px;font-weight:600;line-height:1.3}
+.hero .m{font-size:13.5px;opacity:.9;margin-top:2px}
+.hero .m .ic{width:1em;height:1em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;position:relative}
+.stats div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center}
+.stats b{display:block;font-size:22px;line-height:1.2} .stats span{font-size:12px;opacity:.9}
+.seg{display:flex;gap:4px;background:#e8ecf4;border-radius:12px;padding:4px;margin:0 0 14px;overflow-x:auto}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px 12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.sec{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--navy);margin:18px 2px 10px}
+.sec .ic{color:var(--primary)} .sec .cnt{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--muted)}
+
+/* ป้าย */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--primary-soft);color:var(--primary)}
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;border-radius:99px;padding:1px 9px;background:#eef2f7;color:var(--muted);margin-right:4px;font-weight:500}
+.tag .ic{width:1em;height:1em}
+.tag.bad,.tag.s-abs{background:var(--abssoft);color:var(--abs)} .tag.warn,.tag.s-late{background:var(--latesoft);color:var(--late)}
+.tag.s-leave{background:var(--leavesoft);color:var(--leave)} .tag.s-ok{background:var(--oksoft);color:var(--ok)}
+.meter{height:8px;background:#e8edf5;border-radius:99px;overflow:hidden} .meter i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .5s}
+
+/* วงแหวนเปอร์เซ็นต์ */
+.rg{position:relative;flex:none;width:58px;height:58px}
+.rg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rg circle{fill:none;stroke-width:6} .rg .trk{stroke:#e8edf5} .rg .val{stroke-linecap:round;transition:stroke-dashoffset .6s}
+.rg span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:600}
+.rg.big{width:96px;height:96px} .rg.big span{font-size:20px}
+
+/* รายวิชา */
+.subj{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;transition:border-color .15s,box-shadow .15s,transform .05s}
+.subj:hover{border-color:#bfd0f5;box-shadow:0 4px 14px rgba(29,78,216,.08)} .subj:active{transform:scale(.99)}
+.subj .bd{flex:1;min-width:0}
+.subj .c{font-size:12.5px;color:var(--primary);font-weight:500} .subj .nm{font-size:16.5px;font-weight:500;line-height:1.4;margin:1px 0 6px}
+.subj .foot{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.subj .go{flex:none;color:#94a3b8}
+.score{text-align:right;white-space:nowrap} .score b{font-size:22px;color:var(--navy);line-height:1} .score span{font-size:13px;color:var(--muted)}
+
+/* สรุปรายวิชา */
+.sum .head{display:flex;align-items:center;gap:16px}
+.sum .lbl{font-size:13.5px;color:var(--muted)} .sum .big{font-size:40px;font-weight:600;color:var(--navy);line-height:1.1}
+.sum .big span{font-size:20px;color:var(--muted);font-weight:400}
+.rows{margin-top:14px}
+.rows .r{display:grid;grid-template-columns:minmax(96px,auto) 1fr 74px;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}
+.rows .r .v{text-align:right;font-weight:600} .rows .r .v small{color:var(--muted);font-weight:400}
+.rows .r .ic{color:var(--primary)}
+
+/* รายการคะแนน */
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+button.item:hover{border-color:#bfd0f5} button.item:active{transform:scale(.99)}
+.item .bub{flex:none;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--primary-soft);color:var(--primary)}
+.item .bub.g1{background:#fef3c7;color:#b45309} .item .bub.g2{background:#ede9fe;color:#7c3aed} .item .bub.g3{background:#dcfce7;color:#15803d}
+.item .l{flex:1;min-width:0} .item .n{font-weight:500;line-height:1.4} .item .d{font-size:13px;color:var(--muted);margin-top:2px}
+.item .s{text-align:right;white-space:nowrap} .item .s b{font-size:20px;color:var(--navy)} .item .s span{display:block;font-size:12px;color:var(--muted)}
+.item .see{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:12.5px;color:var(--primary);font-weight:500}
+.item.dim{background:var(--stripe)}
+
+/* รายละเอียด */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.q{border-radius:10px;padding:6px 2px;text-align:center;font-size:14px;font-weight:500}
+.q small{display:block;font-size:11.5px;font-weight:400;opacity:.85}
+.q.ok{background:var(--oksoft);color:#15803d} .q.part{background:var(--latesoft);color:#b45309} .q.no{background:var(--abssoft);color:var(--abs)}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.viewer{position:relative;height:72vh;min-height:420px;border-radius:12px;overflow:hidden;background:#eef2f7;margin-top:10px}
+.viewer .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+.viewer .fr{position:absolute;inset:0} .viewer iframe{width:100%;height:100%;border:0}
+.full{width:100%;margin-top:10px}
+.backbig{width:100%;margin-top:6px}
+.att{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.att div{background:var(--stripe);border:1px solid var(--line);border-radius:12px;padding:8px 4px} .att b{display:block;font-size:22px;line-height:1.3} .att span{font-size:12px;color:var(--muted)}
+.att .ok b{color:var(--ok)} .att .bad b{color:var(--abs)} .att .warn b{color:var(--late)} .att .pri b{color:var(--primary)}
+.alist{margin-top:12px;font-size:14.5px} .alist .r{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.alert{display:flex;gap:8px;align-items:flex-start;background:var(--abssoft);color:var(--abs);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:8px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+/* ส่งงาน */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:20px 12px;border:2px dashed #bfd0f5;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:500;cursor:pointer;text-align:center}
+.drop .e{font-size:30px;line-height:1.1} .drop small{color:var(--muted);font-weight:400;font-size:12.5px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.thumbs div{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--stripe);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);text-align:center;padding:4px}
+.thumbs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(15,23,42,.7);color:#fff;font-size:14px;line-height:24px;padding:0}
+.thumbs .pg{position:absolute;left:4px;bottom:4px;background:rgba(255,255,255,.9);border-radius:6px;padding:0 5px;font-size:11px;color:var(--ink)}
+.mywk{margin:-2px 0 10px} .mywk .btn{text-decoration:none;display:flex;justify-content:center;margin-top:0;font-size:15px;padding:9px}
+.okbox{display:flex;gap:8px;align-items:flex-start;background:var(--oksoft);color:#15803d;border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:10px}
+.tag.send{background:var(--primary);color:#fff}
+.todo{background:#fff;border:1.5px solid #fdba74;border-radius:16px;padding:12px 12px 6px;margin:0 0 14px;box-shadow:0 4px 14px rgba(234,88,12,.12)}
+.todo .th{display:flex;align-items:center;gap:8px;font-weight:600;color:#c2410c;font-size:16.5px;margin:0 2px 8px}
+.todo .th b{background:#ea580c;color:#fff;border-radius:999px;font-size:13px;padding:1px 9px;font-weight:600}
+.todo button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;border:0;border-top:1px solid #ffedd5;background:none;padding:10px 4px;font:inherit;color:inherit;cursor:pointer}
+.todo button:first-of-type{border-top:0} .todo .ti{flex:1;min-width:0} .todo .tn{font-weight:500;line-height:1.35} .todo .ts{font-size:13px;color:var(--muted)}
+.todo .td{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--primary-soft);color:var(--primary)}
+.todo .td.u{background:#ffedd5;color:#c2410c} .todo .td.l{background:var(--badsoft);color:var(--bad)} .todo .go{color:#c2410c;font-size:18px}
+.duebox{display:flex;gap:8px;align-items:center;background:var(--primary-soft);color:var(--primary);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:10px;font-weight:500}
+.duebox.urgent{background:var(--warnsoft);color:var(--warn)} .duebox.over{background:var(--badsoft);color:var(--bad)}
+.grp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px} .grp .t{font-weight:500;font-size:14.5px;margin-bottom:6px}
+.grp .t small{color:var(--muted);font-weight:400} .grp .ls{max-height:220px;overflow:auto;display:grid;gap:2px}
+.grp label{display:flex;gap:8px;align-items:center;font-size:14.5px;padding:5px 4px;border-radius:8px;cursor:pointer;margin:0} .grp label:has(input:checked){background:var(--primary-soft)}
+.grp input{width:18px;height:18px;margin:0;accent-color:var(--primary)} .grp .me{color:var(--muted);font-size:13.5px;padding:2px 4px}
+.tip{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:0 2px 10px}
+
+/* ส่วนท้าย */
+footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:26px}
+.contact{margin-top:6px;color:var(--ink);font-weight:500;line-height:1.8}
+.contact .ic{color:var(--primary)}
+.dev{display:flex;align-items:center;gap:12px;max-width:420px;margin:16px auto 0;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;text-align:left}
+.dev img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.dev .l{font-size:12px;color:var(--muted)} .dev .n{font-weight:500;color:var(--navy);font-size:15px} .dev .s{font-size:12px;color:var(--muted);line-height:1.45;font-family:'Sarabun',sans-serif}
+.teacher{display:inline-flex;align-items:center;gap:4px;margin-top:14px;font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px dashed var(--muted)}
+
+/* กำลังโหลด */
+.loading{position:fixed;inset:0;z-index:1000;background:rgba(244,246,251,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:500;color:var(--primary)}
+.spin{width:38px;height:38px;border:4px solid var(--primary-soft);border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fade{animation:fd .25s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:380px){.rows .r{grid-template-columns:minmax(80px,auto) 1fr 66px;font-size:13.5px}.sum .big{font-size:34px}.rg.big{width:84px;height:84px}}
+.mq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;margin:0 0 8px;background:#fff}
+.mdg{display:flex;width:100%;align-items:center;gap:8px;border:0;background:#fff;border-radius:12px;padding:12px 14px;margin:0 0 6px;font:inherit;font-size:15px;font-weight:500;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(15,23,42,.06)} .mdg span{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:400}
+.mdtp{font-size:13px;color:var(--muted);margin:10px 4px 4px;font-weight:600}
+.mdv{position:fixed;inset:0;z-index:3100;background:#0f172a;display:flex;flex-direction:column} .mdv .vh{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));color:#fff} .mdv .vh b{flex:1;min-width:0;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdv button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;white-space:nowrap} .mdv iframe{flex:1;width:100%;border:0;background:#fff} .mdv .vf{display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))} .mdv .vf button{flex:1;padding:11px}
+
+/* ================= UI v2 (ฝั่งนักเรียน) ================= */
+.topbar{background:#1f2a6b;border-bottom:0}
+.topbar .tt b{color:#fff}.topbar .tt small{color:#ffffffb3}
+.topbar .icon-btn{background:#ffffff1f;color:#fff;width:38px;height:38px;border-radius:10px}
+.topbar .lg{box-shadow:0 0 0 1.5px #ffffff40}
+.uico{--c:#3b82f6;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:.45em;background:var(--c);color:#fff;flex:none;vertical-align:-.42em;box-shadow:inset 0 -2px 0 #00000014}
+.uico svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.uico.pl{background:none;box-shadow:none;color:inherit;width:1.2em;height:1.2em}.uico.pl svg{width:100%;height:100%}
+.topbar .icon-btn .uico{background:none;box-shadow:none;width:20px;height:20px}.topbar .icon-btn .uico svg{width:100%;height:100%}
+.bottom-nav button .uico{width:28px;height:28px;border-radius:8px}
+.bottom-nav button:not(.on) .uico{filter:saturate(.2) brightness(1.08);opacity:.75}
+.usec{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--navy);font-size:17px;margin:16px 2px 10px}
+.usec small{font-weight:400;color:var(--muted);font-size:13px}
+.wli{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.wli .d{width:46px;flex:none;text-align:center;border-radius:10px;padding:5px 0;font-weight:600;line-height:1.1;background:var(--primary-soft);color:var(--primary)}
+.wli .d small{display:block;font-size:11px;font-weight:400}
+.wli .d.l{background:#fee2e2;color:#dc2626}.wli .d.u{background:#fef3c7;color:#b45309}.wli .d.ok{background:#dcfce7;color:#16a34a}.wli .d.x{background:var(--bg);color:var(--muted)}
+.wli .x{flex:1;min-width:0}.wli .x b{display:block;font-weight:500}.wli .x small{display:block;color:var(--muted);font-size:13px}
+.wli .go{color:var(--muted)}
+.nbadge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:999px;font-size:10.5px;font-style:normal;padding:0 5px;line-height:16px;min-width:16px;text-align:center}
+.ntcard{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--primary);border-radius:14px;padding:12px;margin-bottom:14px}
+.ntcard .x{flex:1;min-width:0}.ntcard .x small{display:block;color:var(--muted);font-size:13px}
+.ntcard .btn{width:auto;padding:7px 14px;margin:0}
+.ntx{border:0;background:none;color:var(--muted);font-size:16px;padding:4px 6px;cursor:pointer}
+.ntov{position:fixed;inset:0;background:rgba(11,18,42,.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center}
+.ntpan{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+@media (min-width:700px){.ntov{align-items:center}.ntpan{border-radius:18px}}
+.ntpan .ph{display:flex;align-items:center}.ntpan .ph b{flex:1;font-size:18px}
+.ntl{display:flex;flex-direction:column;gap:8px}.ntl>div{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ntl>div.new{border-color:var(--primary);background:var(--primary-soft)}
+.ntl .i{font-size:20px}.ntl .x{flex:1;min-width:0}.ntl .x small{display:block;color:var(--muted);font-size:13px}.ntl .t{color:var(--muted);font-size:12px;white-space:nowrap}
+.steps{margin:6px 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.nttoast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1e293b;color:#fff;border-radius:10px;padding:9px 16px;font-size:14px;z-index:1100;white-space:nowrap}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14 10h4M14 13.5h3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></symbol>
+<symbol id="i-exam" viewBox="0 0 24 24"><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 12h8M8 16h5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18.5 4.5l2 2"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4L3.5 15a1.6 1.6 0 0 1 2.4-2.1L9 15"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15h6M13 13l2 2-2 2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></symbol>
+</defs></svg>
+<header class="topbar" id="bar"><div class="in">
+  <button class="icon-btn hidden" id="backBtn" type="button" aria-label="ย้อนกลับ"><svg class="ic"><use href="#i-left"/></svg></button>
+  <img class="lg hidden" id="tLogo" alt="">
+  <div class="tt"><b id="barTitle">Sir'Earth Class</b><small id="barSub"></small></div>
+  <button class="icon-btn hidden" id="nBell" type="button" title="การแจ้งเตือน" aria-label="การแจ้งเตือน" style="position:relative"><span class="uico"><svg><use href="#u-bell"/></svg></span><i id="nBadge" class="nbadge hidden"></i></button>
+  <button class="icon-btn hidden" id="refreshBtn" type="button" title="รีเฟรช (โหลดคะแนนล่าสุด)" aria-label="รีเฟรช"><span class="uico"><svg><use href="#u-sync"/></svg></span></button>
+  <button class="icon-btn hidden" id="logoutBtn" data-logout type="button" aria-label="ออกจากระบบ"><span class="uico"><svg><use href="#u-out"/></svg></span></button>
+</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="u-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h2.5M13.5 14.5H16"/></symbol>
+<symbol id="u-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.7c2 .6 3.2 2.2 3.5 4.8"/></symbol>
+<symbol id="u-clip" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.5h6v1M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/></symbol>
+<symbol id="u-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5zM12 6v13.5"/></symbol>
+<symbol id="u-doc" viewBox="0 0 24 24"><path d="M6.5 3h7.5l4.5 4.5V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM13.5 3v5h5M9 13h6M9 16.5h6"/></symbol>
+<symbol id="u-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="u-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/></symbol>
+<symbol id="u-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+<symbol id="u-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="u-clock" viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="8"/><path d="M12 8v4.8l3 2"/></symbol>
+<symbol id="u-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+<symbol id="u-cmd" viewBox="0 0 24 24"><path d="M9 6.5a2.5 2.5 0 1 0-2.5 2.5H17.5A2.5 2.5 0 1 0 15 6.5v11a2.5 2.5 0 1 0 2.5-2.5H6.5A2.5 2.5 0 1 0 9 17.5z"/></symbol>
+<symbol id="u-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+<symbol id="u-list" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6" rx="2"/><rect x="4" y="13.5" width="16" height="6" rx="2"/></symbol>
+<symbol id="u-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="u-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></symbol>
+<symbol id="u-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="u-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="u-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5l2.5-8h12l2.5 8V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19zM3.5 13.5H8.5l1.2 2.2h4.6l1.2-2.2h5"/></symbol>
+<symbol id="u-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></symbol>
+<symbol id="u-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4.5v-13L7 10zM17.5 9a4 4 0 0 1 0 6M7.5 14.5l1.2 5h2.3l-1-4.6"/></symbol>
+<symbol id="u-send" viewBox="0 0 24 24"><path d="M4 11.5L20 4l-6 16-2.8-6.5zM11.2 13.5L20 4"/></symbol>
+<symbol id="u-bolt" viewBox="0 0 24 24"><path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12z"/></symbol>
+<symbol id="u-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="u-chart" viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></symbol>
+<symbol id="u-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></symbol>
+<symbol id="u-pin" viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5zM12 12v8.5"/></symbol>
+<symbol id="u-out" viewBox="0 0 24 24"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 8l-4 4 4 4M6 12h9.5"/></symbol>
+<symbol id="u-sync" viewBox="0 0 24 24"><path d="M19.5 9A8 8 0 0 0 5 7.5M4.5 15A8 8 0 0 0 19 16.5M5 3.5v4h4M19 20.5v-4h-4"/></symbol>
+</defs></svg>
+
+<span id="backTxt" class="hidden"></span><div id="crumb" class="hidden"></div>
+
+<div class="wrap">
+  <section id="vLogin">
+    <div class="brand"><img class="app" src="https://spk1234-aff.github.io/spk-gradebook/icon-180.png" alt="Sir'Earth Class"><h1 id="title">Sir'Earth Class</h1><div class="tag2">คะแนน · ส่งงาน · ข้อสอบ</div><div class="org" id="org"></div></div><img id="crest" src="data:image/webp;base64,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" alt="" hidden>
+    <form class="card" id="loginForm" autocomplete="off">
+      <div class="card-title"><svg class="ic"><use href="#i-login"/></svg> เข้าสู่ระบบนักเรียน</div>
+      <label for="sid"><svg class="ic"><use href="#i-id"/></svg> เลขประจำตัวนักเรียน</label><input id="sid" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="เช่น 13780" required>
+      <label for="pin"><svg class="ic"><use href="#i-lock"/></svg> รหัส PIN 4 หลัก</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password" placeholder="••••" required>
+      <button class="btn block" id="go" type="submit"><svg class="ic"><use href="#i-login"/></svg> เข้าดูคะแนน</button>
+      <div class="msg" id="msg"></div>
+      <div class="hint">PIN อยู่ในใบแจ้งรหัสจากครู</div>
+    </form>
+  </section>
+
+  <section id="vHome" class="hidden">
+    <div class="hero">
+      <div class="who"><div class="av">🎓</div><div><div class="n" id="hName"></div><div class="m" id="hMeta"></div></div></div>
+      <div class="stats" id="hStats"></div>
+    </div>
+    <div class="seg hidden" id="terms"></div>
+    <div id="ntCard"></div>
+    <div id="todo"></div>
+    <div class="sec"><svg class="ic"><use href="#i-book"/></svg> รายวิชาของฉัน<span class="cnt">แตะเพื่อดูคะแนน</span></div>
+    <div id="subjects"></div>
+  </section>
+
+  <section id="vWork" class="hidden"><div id="wList"></div></section>
+  <section id="vScores" class="hidden"><div class="usec"><span class="uico" style="--c:#22c55e"><svg><use href="#u-chart"/></svg></span> คะแนนของฉัน <small id="scTerm"></small></div><div id="subjects2"></div></section>
+  <section id="vMed" class="hidden"><div id="hMedia"></div></section>
+
+  <section id="vSubject" class="hidden">
+    <div class="card sum"><div class="head"><div class="rg big" id="sRing"></div><div><div class="lbl" id="sName"></div><div class="big" id="sTotal"></div><div class="lbl">คะแนนสะสม (ที่ประกาศแล้ว)</div></div></div><div class="rows" id="sPer"></div></div>
+    <div id="sItems"></div>
+    <button class="btn ghost block backbig" type="button" data-back><svg class="ic"><use href="#i-left"/></svg> รายวิชาทั้งหมด</button>
+  </section>
+
+  <section id="vItem" class="hidden">
+    <div class="card sum"><div class="head"><div class="rg big" id="iRing"></div><div><div class="lbl" id="iSub"></div><div class="big" id="iTotal"></div><div id="iNote" class="lbl"></div></div></div></div>
+    <div class="card rows" id="iParts"></div>
+    <div id="iPartsGap"></div>
+    <div class="card" id="iAtt"><div class="card-title"><svg class="ic"><use href="#i-cal"/></svg> การมาเรียน</div><div class="att" id="attBox"></div><div class="alist" id="attList"></div></div>
+    <div id="iAttGap"></div>
+    <div class="card" id="iQ"><div class="card-title"><svg class="ic"><use href="#i-list"/></svg> คะแนนรายข้อ</div><div class="qgrid" id="qgrid"></div>
+      <div class="legend"><span><i style="background:#bbf7d0"></i>ได้เต็ม</span><span><i style="background:#fde68a"></i>ได้บางส่วน</span><span><i style="background:#fecaca"></i>ไม่ได้คะแนน</span></div></div>
+    <div class="card" id="iSend"><div class="card-title"><span>📤</span> ส่งงาน</div>
+      <div id="sendState"></div>
+      <div id="sendForm">
+        <div class="grp hidden" id="sendGrp"></div>
+        <label class="drop" for="sendFile"><span class="e">📷</span>แตะเพื่อถ่ายรูปหรือเลือกไฟล์<small>ถ่ายรูปทีละหน้า หรือเลือก PDF · ระบบรวมเป็น PDF ไฟล์เดียวให้ (ไม่เกิน 100 รูป/ไฟล์ · รวมไม่เกิน 100 MB)<br>เขียนในแอปเส้นคิด? กด ส่งออก → ส่งงานให้ครู ได้เลย</small></label>
+        <input type="file" id="sendFile" accept="image/*,application/pdf" multiple hidden>
+        <div class="thumbs" id="sendThumbs"></div>
+        <button class="btn block" id="sendBtn" type="button" disabled><svg class="ic"><use href="#i-check"/></svg> ส่งงาน</button>
+        <div class="msg" id="sendMsg"></div>
+      </div>
+    </div>
+    <div class="card" id="iFiles"><div class="card-title"><svg class="ic"><use href="#i-file"/></svg> กระดาษคำตอบ</div><div class="seg" id="ftabs"></div>
+      <div class="viewer"><div class="ld">กำลังโหลดไฟล์…</div><div class="fr" id="viewer"></div></div>
+      <a class="btn ghost full" id="openLink" target="_blank" rel="noopener"><svg class="ic"><use href="#i-dl"/></svg> เปิดเต็มจอ</a></div>
+    <button class="btn ghost block backbig" type="button" data-back><svg class="ic"><use href="#i-left"/></svg> กลับ</button>
+  </section>
+
+  <footer id="foot"><svg class="ic"><use href="#i-alert"/></svg> คะแนนไม่ถูกต้อง ติดต่อครูประจำวิชา<div class="contact" id="contact"></div>
+    <div class="dev"><img src="data:image/webp;base64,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" alt="ผู้พัฒนาระบบ"><div><div class="l">ผู้พัฒนาระบบ</div><div class="n">นายศาสตราวุฒิ อาชนะชัย</div><div class="s">ครูกลุ่มสาระการเรียนรู้คณิตศาสตร์ โรงเรียนโซ่พิสัยพิทยาคม</div></div></div>
+    <a class="teacher" href="https://script.google.com/macros/s/AKfycbytfA0FUcixIlzJ1Im3ISGQLjE7mZeY4mZ1fmxa9yZS_lrHb2ngDJsx0nSvH0JGhAb-cg/exec?page=admin" target="_top"><svg class="ic"><use href="#i-key"/></svg> สำหรับครู</a>
+  </footer>
+</div>
+<nav class="bottom-nav hidden" id="bnav"><div class="in"><button type="button" data-nav="home"><span class="uico" style="--c:#3b82f6"><svg><use href="#u-home"/></svg></span>หน้าแรก</button><button type="button" data-nav="work"><span class="uico" style="--c:#f59e0b"><svg><use href="#u-clip"/></svg></span>งาน</button><button type="button" data-nav="scores"><span class="uico" style="--c:#22c55e"><svg><use href="#u-chart"/></svg></span>คะแนน</button><button type="button" data-nav="media"><span class="uico" style="--c:#8b5cf6"><svg><use href="#u-book"/></svg></span>สื่อ</button></div></nav>
+<div class="nttoast hidden" id="ntToast"></div>
+<div class="loading hidden" id="loading"><div class="spin"></div><div id="loadTxt">กำลังโหลดคะแนน…</div></div>
+<script>
+var INFO = {"title": "Sir'Earth Class", "org": "กลุ่มสาระการเรียนรู้คณิตศาสตร์ โรงเรียนโซ่พิสัยพิทยาคม", "open": true, "contact": "นายศาสตราวุฒิ อาชนะชัย · โทร 080-328-2823 · sattrawood@sopit.ac.th"};
+var D = null, T = null, S = null, I = null, VIEW = 'login', TOK = null, PICK = [], GRP = {};
+var $ = function (id) { return document.getElementById(id); };
+function fmt(n) { return (Math.round((n || 0) * 100) / 100).toString(); }
+function ic(n) { return '<svg class="ic"><use href="#i-' + n + '"/></svg>'; }
+var GIC = { 'รายการสอบ': 'exam', 'แบบฝึกหัด': 'pen', 'งาน/กิจกรรม': 'users', 'เวลาเรียน': 'cal' };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function counted(x) { return (!x.published || x.got == null || !x.as || !x.full) ? 0 : x.got / x.full * x.as; }
+function ringCol(p) { return p >= 80 ? 'var(--ok)' : p >= 50 ? 'var(--primary)' : p > 0 ? 'var(--late)' : '#cbd5e1'; }
+function ring(p, has) {
+  var c = 2 * Math.PI * 24, v = Math.max(0, Math.min(100, p || 0));
+  return '<svg viewBox="0 0 56 56"><circle class="trk" cx="28" cy="28" r="24"/><circle class="val" cx="28" cy="28" r="24" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - v / 100)).toFixed(2) + '" style="stroke:' + ringCol(v) + '"/></svg><span>' + (has === false ? '–' : Math.round(v) + '%') + '</span>';
+}
+function pct(a, b) { return b ? Math.max(0, Math.min(100, a / b * 100)) : 0; }
+function hasDetail(x) { return x.published && x.got != null && !!(x.qs || x.files || x.parts || x.att); }
+/* จัดกลุ่มเป็น รายการสอบ / แบบฝึกหัด / เวลาเรียน (วิชาเก่าที่ไม่มีแบบฝึก-เวลาเรียน ใช้ "ช่วง" แบบ ปพ.5) */
+var TYPE_KEYS = ['รายการสอบ', 'แบบฝึกหัด', 'งาน/กิจกรรม', 'เวลาเรียน'], EXAM_RANK = { 'สอบย่อย': 0, 'กลางภาค': 1, 'ปลายภาค': 2 };
+function typeOf(x) { return x.cat === 'เข้าเรียน' ? 'เวลาเรียน' : x.cat === 'แบบฝึกหัด' ? 'แบบฝึกหัด' : x.cat === 'กิจกรรม' ? 'งาน/กิจกรรม' : 'รายการสอบ'; }
+function groups(S) {
+  var byTopic = S.items.some(function (x) { return x.topic || x.cat === 'แบบฝึกหัด' || x.cat === 'เข้าเรียน'; }), keys = [], map = {};
+  S.items.forEach(function (x, i) { x._i = i; var k = byTopic ? typeOf(x) : x.period; if (!map[k]) { map[k] = []; keys.push(k); } map[k].push(x); });
+  if (byTopic) {
+    keys = TYPE_KEYS.filter(function (k) { return map[k]; });
+    if (map['รายการสอบ']) map['รายการสอบ'].sort(function (a, b) { return ((EXAM_RANK[a.cat] || 0) - (EXAM_RANK[b.cat] || 0)) || (a._i - b._i); });
+  } else keys = D.periods.filter(function (p) { return map[p]; });
+  return { byTopic: byTopic, keys: keys, map: map };
+}
+function thaiDate(d) {
+  var m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return d;
+  var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + ((+m[1] + 543) % 100);
+}
+function dueAt(d) { var m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 7, +m[5]) : 0; }
+function dueTxt(d) { return thaiDate(String(d).slice(0, 10)) + ' ' + String(d).slice(11, 16) + ' น.'; }
+function dueLeft(d) {
+  var ms = dueAt(d) - Date.now(); if (ms <= 0) return '';
+  var h = Math.floor(ms / 3600000), dd = Math.floor(h / 24);
+  return dd >= 1 ? 'เหลือ ' + dd + ' วัน' + (h % 24 ? ' ' + (h % 24) + ' ชม.' : '') : h >= 1 ? 'เหลือ ' + h + ' ชม.' : 'เหลือ ' + Math.max(1, Math.ceil(ms / 60000)) + ' นาที';
+}
+function dueCheck(x) { if (x.submit && x.due && dueAt(x.due) <= Date.now()) { x.submit = false; x.closed = true; } }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+function applyInfo() {
+  if (!INFO) return;
+  $('title').textContent = INFO.title; document.title = INFO.title; $('org').textContent = INFO.org || '';
+  if (INFO.contact) $('contact').innerHTML = INFO.contact.split(/\s*·\s*/).map(function (x) {
+    var i = /@/.test(x) ? 'mail' : /^โทร|\d{3}-?\d{3}-?\d{3,4}/.test(x) ? 'phone' : 'user';
+    return '<span class="nw">' + ic(i) + ' ' + esc(x.replace(/^โทร\.?\s*/, '')) + '</span>'; }).join('  ');
+  if (!INFO.open) $('msg').textContent = 'ระบบปิดชั่วคราว';
+  if (VIEW === 'login') { $('barTitle').textContent = INFO.title; $('barSub').textContent = INFO.org || ''; }
+}
+applyInfo();
+if (window.SE_GH) setTimeout(function () { google.script.run.withSuccessHandler(function (d) { if (d && d.title && VIEW === 'login') { INFO = d; applyInfo(); } }).withFailureHandler(function () {}).getInfo(); }, 1200);   // หน้าเว็บจาก GitHub: ชื่อระบบ/เปิด-ปิด/ติดต่อครู ล่าสุด
+(function () { $('tLogo').src = 'https://spk1234-aff.github.io/spk-gradebook/icon-180.png'; $('tLogo').alt = 'Sir\'Earth Class'; $('tLogo').classList.remove('hidden'); })();
+$('sid').value = recall('sid');
+
+/* ---------- เปลี่ยนหน้า (รองรับปุ่มย้อนกลับของมือถือ) ---------- */
+function show(v, push) {
+  VIEW = v;
+  var ids = { login: 'vLogin', home: 'vHome', subject: 'vSubject', item: 'vItem', work: 'vWork', scores: 'vScores', media: 'vMed' };
+  Object.keys(ids).forEach(function (k) { var el = $(ids[k]); el.classList.toggle('hidden', k !== v); if (k === v) { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); } });
+  var inner = v !== 'login', title = (INFO && INFO.title) || 'Sir\'Earth Class', org = (INFO && INFO.org) || '';
+  $('backBtn').classList.toggle('hidden', !(v === 'subject' || v === 'item'));
+  $('tLogo').classList.toggle('hidden', !$('tLogo').src || v === 'subject' || v === 'item');
+  $('logoutBtn').classList.toggle('hidden', !inner); $('nBell').classList.toggle('hidden', !inner || !window.SE_FB); $('refreshBtn').classList.toggle('hidden', !inner || !window.SE_FB);
+  try { sessionStorage.setItem('se_view', JSON.stringify({ v: v, t: T && T.term, s: S && S.code, sn: S && S.name, i: I && I.id })); } catch (e) {}
+  $('barTitle').textContent = v === 'subject' ? S.code + ' ' + S.name : v === 'item' ? I.name : v === 'work' ? 'งานของฉัน' : v === 'scores' ? 'คะแนนของฉัน' : v === 'media' ? 'สื่อจากครู' : title;
+  $('barSub').textContent = v === 'subject' ? 'คะแนนรายวิชา' : v === 'item' ? S.code + ' ' + S.name : org;
+  $('bnav').classList.toggle('hidden', !inner); document.body.classList.toggle('nav-on', inner);
+  $('bnav').querySelectorAll('[data-nav]').forEach(function (b) {
+    var k = b.dataset.nav; b.classList.toggle('on', k === v || (k === 'scores' && (v === 'subject' || v === 'item')));
+  });
+  if (push !== false) { try { history.pushState({ v: v }, ''); } catch (e) {} }
+  window.scrollTo(0, 0);
+}
+function goBack() {
+  if (VIEW === 'item') openSubject(S, false);
+  else if (VIEW === 'subject') renderHome(false);
+  else if (VIEW === 'work' || VIEW === 'scores' || VIEW === 'media') renderHome(false);
+}
+function back() { goBack(); try { history.replaceState({ v: VIEW }, ''); } catch (e) {} }
+window.addEventListener('popstate', function () { if (D) goBack(); });
+$('backBtn').onclick = back;
+document.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = back; });
+document.addEventListener('click', function (e) {
+  var g = e.target.closest && e.target.closest('[data-go]'); if (!g) return;
+  if (g.dataset.go === 'home') renderHome(); else openSubject(S);
+});
+$('bnav').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-nav]'); if (!b || b.disabled || !D) return;
+  if (b.dataset.nav === 'home') renderHome();
+  else if (b.dataset.nav === 'work') renderWork();
+  else if (b.dataset.nav === 'scores') { $('scTerm').textContent = 'ภาคเรียน ' + T.term; show('scores'); }
+  else if (b.dataset.nav === 'media') { medTab(); show('media'); }
+});
+document.querySelectorAll('[data-logout]').forEach(function (b) { b.onclick = function () {
+  if (window.SE_FB) SE_FB.signOut();
+  try { sessionStorage.removeItem('se_view'); } catch (e) {}
+  D = T = S = I = TOK = null; PICK = []; $('viewer').innerHTML = ''; $('pin').value = ''; $('msg').textContent = ''; show('login', false);
+}; });
+
+/* ---------- เข้าสู่ระบบ ---------- */
+function loading(on, txt) { $('loadTxt').textContent = txt || 'กำลังโหลดคะแนน…'; $('loading').classList.toggle('hidden', !on); }
+$('loginForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var sid = $('sid').value.trim(), pin = $('pin').value.trim();
+  $('go').disabled = true; $('msg').textContent = ''; loading(true);
+  google.script.run.withSuccessHandler(function (res) {
+    $('go').disabled = false; loading(false);
+    if (!res || !res.ok) { $('msg').textContent = (res && res.msg) || 'เกิดข้อผิดพลาด'; return; }
+    store('sid', sid); TOK = res.tok; D = res.data; T = D.terms[0]; $('pin').value = ''; renderHome();
+  }).withFailureHandler(function () {
+    $('go').disabled = false; loading(false); $('msg').textContent = 'เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่';
+  }).login(sid, pin);
+});
+
+/* ---------- หน้าแรก: รายวิชา ---------- */
+function totals(s) {
+  var pub = s.items.filter(function (x) { return x.published && x.as; });
+  return { got: pub.reduce(function (a, x) { return a + counted(x); }, 0), max: pub.reduce(function (a, x) { return a + x.as; }, 0) };
+}
+function renderHome(push) {
+  $('hName').textContent = D.name;
+  $('hMeta').innerHTML = ic('id') + ' ' + esc(D.id) + ' · ' + esc(T.room) + ' เลขที่ ' + esc(T.no) + (D.terms.length < 2 ? ' · ภาคเรียน ' + esc(T.term) : '');
+  var tg = 0, tm = 0, warn = 0;
+  T.subjects.forEach(function (s) { var t = totals(s); tg += t.got; tm += t.max; warn += s.items.filter(function (x) { return x.status === 'ไม่ส่ง' || x.status === 'ขาดสอบ'; }).length; });
+  $('hStats').innerHTML = '<div><b>' + T.subjects.length + '</b><span>รายวิชา</span></div><div><b>' + (tm ? Math.round(tg / tm * 100) + '%' : '–') + '</b><span>คะแนนเฉลี่ย</span></div>' +
+    '<div><b>' + (warn ? '⚠️ ' + warn : '✅') + '</b><span>' + (warn ? 'ขาด/ไม่ส่ง' : 'ส่งครบ') + '</span></div>';
+  $('terms').classList.toggle('hidden', D.terms.length < 2);
+  $('terms').innerHTML = D.terms.map(function (t, i) { return '<button type="button" class="' + (t === T ? 'on' : '') + '" data-t="' + i + '">ภาคเรียน ' + esc(t.term) + '</button>'; }).join('');
+  $('terms').querySelectorAll('button').forEach(function (b) { b.onclick = function () { T = D.terms[+b.dataset.t]; renderHome(false); }; });
+  $('subjects').innerHTML = !T.subjects.length ? '<div class="card empty">ยังไม่มีรายวิชาในภาคเรียนนี้</div>' : T.subjects.map(function (s, i) {
+    var t = totals(s);
+    var miss = s.items.filter(function (x) { return x.status === 'ไม่ส่ง' || x.status === 'ขาดสอบ'; }).length;
+    var pend = s.items.filter(function (x) { return !x.published; }).length;
+    return '<button type="button" class="subj" data-i="' + i + '"><div class="rg">' + ring(pct(t.got, t.max), t.max > 0) + '</div>' +
+      '<div class="bd"><div class="c">' + esc(s.code) + '</div><div class="nm">' + esc(s.name) + '</div><div class="foot">' +
+      '<span class="tag" title="จำนวนรายการ">' + ic('list') + ' ' + s.items.length + ' รายการ</span>' + (miss ? '<span class="tag bad">' + ic('x') + ' ขาด/ไม่ส่ง ' + miss + '</span>' : '') + (pend ? '<span class="tag">' + ic('clock') + ' รอ ' + pend + '</span>' : '') +
+      '</div></div><div class="score"><b>' + fmt(t.got) + '</b><span> / ' + fmt(t.max) + '</span></div></button>';
+  }).join('');
+  $('subjects2').innerHTML = $('subjects').innerHTML;
+  [$('subjects'), $('subjects2')].forEach(function (box) { box.querySelectorAll('.subj').forEach(function (b) { b.onclick = function () { openSubject(T.subjects[+b.dataset.i]); }; }); });
+  renderTodo(); renderMedia();
+  show('home', push);
+}
+
+/* ---------- 📚 คลังสื่อที่ครูเปิดให้ห้องนี้ (หน้าแรก) ---------- */
+var MQ = '', MOPEN = {};
+/* ค้นหาแม่นยำ (เหมือนหน้าครู): ม.5 ≠ ม.6 · ชุด 1 = ชุด 01 แต่ไม่ใช่ชุด 10 */
+function mNorm(s) { return String(s || '').toLowerCase().replace(/[_\-–—()\[\]{},;:|+]+/g, ' ').replace(/\.(?=\d)/g, '').replace(/([ก-๙a-z])\s+(?=\d)/g, '$1').replace(/(^|\D)0+(?=\d)/g, '$1').replace(/\s+/g, ' ').trim(); }
+function mRe(raw) { return mNorm(raw).split(' ').filter(Boolean).map(function (w) { var e = w.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); return new RegExp((/^\d{1,2}$/.test(w) ? '[ก-๙a-z]' : /^\d/.test(w) ? '(?:^|\\D)' : /^[ก-๙a-z]{1,2}\d/.test(w) ? '(?:^|[^ก-๙a-z])' : '') + e + (/\d$/.test(w) ? '(?!\\d)' : '')); }); }
+function renderMedia() {
+  var L = T.media || [], box = $('hMedia'); if (!L.length) { box.innerHTML = ''; return; }
+  var MK = { gslides: '🖥️', slide: '🖥️', gdoc: '📝', doc: '📝', gsheet: '📗', sheet: '📗', pdf: '📕', image: '🖼️', video: '🎬', audio: '🎧', link: '🔗', file: '📄' };
+  var q = mNorm(MQ), re = mRe(MQ), F = L.filter(function (m) { if (!q) return true; var h = mNorm(m.n + ' ' + m.t + ' ' + (m.y || '')); return re.every(function (r) { return r.test(h); }); });
+  var G = {}, order = []; F.forEach(function (m) { var t = m.t || 'ทั่วไป'; if (!G[t]) { G[t] = []; order.push(t); } G[t].push(m); });
+  var row = function (m) { return '<button type="button" class="item" data-mi="' + L.indexOf(m) + '"><div class="bub">' + (MK[m.k] || '📄') + '</div><div class="l"><div class="n">' + esc(m.n) + '</div><div class="d">' + esc(m.y || '') + (m.d ? ' · ⬇️ ดาวน์โหลดได้' : '') + '</div></div></button>'; };
+  box.innerHTML = '<div class="sec">📚 สื่อการเรียนจากครู<span class="cnt">' + L.length + ' ไฟล์</span></div>' +
+    (L.length > 6 ? '<input id="mQ" class="mq" type="search" placeholder="🔎 ค้นหาสื่อ" autocomplete="off">' : '') +
+    (q ? F.map(row).join('') || '<div class="card empty">ไม่พบไฟล์</div>'
+       : order.map(function (t) { var open = MOPEN[t] || order.length === 1; return '<button type="button" class="mdg" data-g="' + esc(t) + '">' + (open ? '📂' : '📁') + ' ' + esc(t) + '<span>' + G[t].length + '</span></button>' + (open ? G[t].map(row).join('') : ''); }).join(''));
+  var qi = $('mQ'); if (qi) { qi.value = MQ; qi.oninput = function () { MQ = this.value.trim(); var pos = this.selectionStart; renderMedia(); var n = $('mQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }; }
+  box.onclick = function (e) {
+    var g = e.target.closest('[data-g]'); if (g) { MOPEN[g.dataset.g] = !MOPEN[g.dataset.g]; renderMedia(); return; }
+    var b = e.target.closest('[data-mi]'); if (b) openMedia(L[+b.dataset.mi]);
+  };
+}
+
+/* ---------- งานที่ต้องส่ง (หน้าแรก) ---------- */
+function renderTodo() {
+  var L = [];
+  T.subjects.forEach(function (s) { s.items.forEach(function (x) { dueCheck(x); if (x.submit && !x.sent) L.push({ s: s, x: x }); }); });
+  L.sort(function (a, b) { return (dueAt(a.x.due) || 9e15) - (dueAt(b.x.due) || 9e15); });
+  if (!L.length) { $('todo').innerHTML = ''; return; }
+  $('todo').innerHTML = '<div class="todo"><div class="th">📤 งานที่ต้องส่ง <b>' + L.length + '</b></div>' + L.map(function (o, i) {
+    var x = o.x, ms = x.due ? dueAt(x.due) - Date.now() : 0, cls = !x.due ? '' : ms < 86400000 ? 'l' : ms < 3 * 86400000 ? 'u' : '';
+    return '<button type="button" data-k="' + i + '"><div class="ti"><div class="tn">' + esc(x.name) + (x.group ? ' 👥' : '') + '</div><div class="ts">' + esc(o.s.code + ' ' + o.s.name) + '</div></div>' +
+      '<span class="td ' + cls + '">' + (x.due ? esc(dueLeft(x.due) || 'ใกล้หมดเวลา') : 'ส่งได้เลย') + '</span><span class="go">›</span></button>';
+  }).join('') + '</div>';
+  $('todo').querySelectorAll('button[data-k]').forEach(function (b) { b.onclick = function () { var o = L[+b.dataset.k]; openSubject(o.s); openItem(o.x); }; });
+}
+
+function medTab() { renderMedia(); if (!$('hMedia').innerHTML.trim()) $('hMedia').innerHTML = '<div class="card empty">📚 ยังไม่มีสื่อที่ครูเปิดให้ห้องนี้</div>'; }
+/* ---------- 📝 งานของฉัน (ต้องส่ง · ส่งแล้ว · ปิดรับ) ---------- */
+function renderWork(push) {
+  var todo = [], done = [], closed = [], dd = function (d) { var m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})/); return m ? [+m[2], ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][+m[1]]] : null; };
+  T.subjects.forEach(function (s) { s.items.forEach(function (x) { dueCheck(x); if (x.submit && !x.sent) todo.push({ s: s, x: x }); else if (x.sent) done.push({ s: s, x: x }); else if (x.closed) closed.push({ s: s, x: x }); }); });
+  todo.sort(function (a, b) { return (dueAt(a.x.due) || 9e15) - (dueAt(b.x.due) || 9e15); });
+  var row = function (o, kind, k) {
+    var x = o.x, d = dd(kind === 'done' ? (x.sent && x.sent.at) : x.due), ms = x.due ? dueAt(x.due) - Date.now() : 0, cls = kind === 'done' ? 'ok' : kind === 'closed' ? 'x' : !x.due ? '' : ms < 86400000 ? 'l' : ms < 3 * 86400000 ? 'u' : '';
+    var sub = kind === 'todo' ? (x.due ? (dueLeft(x.due) || 'ใกล้หมดเวลา') : 'ส่งได้เลย') : kind === 'done' ? (x.published && x.got != null ? 'ได้ ' + fmt(x.got) + ' / ' + fmt(x.full) : 'ส่งแล้ว · รอครูตรวจ') : 'ปิดรับแล้ว · ไม่ได้ส่ง';
+    return '<button type="button" class="wli" data-w="' + kind + '|' + k + '"><span class="d ' + cls + '">' + (d ? d[0] + '<small>' + d[1] + '</small>' : (kind === 'done' ? '✓' : '–')) + '</span><span class="x"><b>' + esc(x.name) + (x.group ? ' 👥' : '') + '</b><small>' + esc(o.s.code + ' · ' + sub) + '</small></span><span class="go">›</span></button>';
+  };
+  var L = { todo: todo, done: done, closed: closed };
+  $('wList').innerHTML = '<div class="usec"><span class="uico" style="--c:#ef4444"><svg><use href="#u-pin"/></svg></span> ต้องส่ง <small>' + todo.length + ' งาน</small></div>' + (todo.length ? todo.map(function (o, k) { return row(o, 'todo', k); }).join('') : '<div class="card empty">🎉 ไม่มีงานค้าง</div>') +
+    (done.length ? '<div class="usec"><span class="uico" style="--c:#22c55e"><svg><use href="#u-check"/></svg></span> ส่งแล้ว <small>' + done.length + ' งาน</small></div>' + done.map(function (o, k) { return row(o, 'done', k); }).join('') : '') +
+    (closed.length ? '<div class="usec"><span class="uico" style="--c:#94a3b8"><svg><use href="#u-clock"/></svg></span> ปิดรับแล้ว <small>' + closed.length + '</small></div>' + closed.map(function (o, k) { return row(o, 'closed', k); }).join('') : '');
+  $('wList').querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { var p = b.dataset.w.split('|'), o = L[p[0]][+p[1]]; openSubject(o.s); openItem(o.x); }; });
+  show('work', push);
+}
+
+/* ---------- รายวิชา ---------- */
+function openSubject(s, push) {
+  S = s; $('viewer').innerHTML = '';
+  var total = 0, wsum = 0, G = groups(S);
+  var per = (G.byTopic ? G.keys : D.periods).map(function (p) {
+    var its = G.map[p] || [], g = its.reduce(function (a, x) { return a + counted(x); }, 0);
+    var w = G.byTopic ? its.reduce(function (a, x) { return a + (x.as || 0); }, 0) : (S.weights[p] || 0);
+    total += g; wsum += w;
+    return '<div class="r"><span>' + (GIC[p] ? ic(GIC[p]) + ' ' : '') + esc(p) + '</span><div class="meter"><i style="width:' + pct(g, w) + '%;background:' + ringCol(pct(g, w)) + '"></i></div><span class="v">' + fmt(g) + ' <small>/ ' + fmt(w) + '</small></span></div>';
+  });
+  $('sName').textContent = S.code + ' ' + S.name + (S.teacher ? ' · ' + S.teacher : '');
+  $('sTotal').innerHTML = fmt(total) + ' <span>/ ' + fmt(wsum) + '</span>';
+  $('sRing').innerHTML = ring(pct(total, wsum), wsum > 0);
+  $('sPer').innerHTML = per.join('');
+  var html = G.keys.map(function (p) {
+    var its = G.map[p] || [];
+    if (!its.length) return '';
+    var gi = TYPE_KEYS.indexOf(p), bub = '<div class="bub' + (gi > 0 ? ' g' + gi : '') + '">' + ic(GIC[p] || 'list') + '</div>';
+    return '<div class="sec">' + (GIC[p] ? ic(GIC[p]) + ' ' : '') + esc(p) + '<span class="cnt">' + its.length + ' รายการ</span></div>' + its.map(function (x) {
+      dueCheck(x);
+      var det = hasDetail(x) || x.submit || !!x.sent || !!x.exam || !!x.closed;
+      var sc = !x.published ? '<b style="color:var(--muted)">' + ic('clock') + '</b><span>รอประกาศ</span>'
+        : x.grp && !x.as ? '<b style="color:var(--muted)">' + (x.got == null ? '–' : fmt(x.got)) + '</b><span>' + (x.status === 'ยกเว้น' ? 'ยกเว้น · ' : '') + 'ไม่นำมาคิด</span>'
+        : x.got == null ? (x.status ? '<b style="color:var(--bad)">0</b><span>เต็ม ' + fmt(x.full) + '</span>' : '<b style="color:var(--muted)">–</b><span>ยังไม่มีคะแนน</span>')
+        : '<b>' + fmt(x.got) + '</b><span>เต็ม ' + fmt(x.full) + (x.grp ? ' · ' + esc(x.grp) : x.as !== x.full ? ' · คิดเป็น ' + fmt(counted(x)) + '/' + fmt(x.as) : '') + '</span>';
+      var st = (x.sent ? '<span class="tag s-ok">✅ ส่งแล้ว' + (x.sent.members ? ' (กลุ่ม)' : '') + '</span>'
+        : x.submit ? '<span class="tag send">📤 ' + (x.due ? 'ส่งภายใน ' + esc(dueTxt(x.due)) : 'ส่งงานได้') + '</span>'
+        : x.closed ? '<span class="tag bad">⛔ หมดเวลาส่ง</span>' : '') +
+        (x.status ? '<span class="tag ' + (x.status === 'ไม่ส่ง' || x.status === 'ขาดสอบ' ? 'bad' : 'warn') + '">' + esc(x.status) + '</span>' : '');
+      var inner = '<div class="l"><div class="n">' + esc(x.name) + '</div><div class="d">' + st + esc(x.date || '') + (x.note ? ' ' + esc(x.note) : '') + '</div>' +
+        (hasDetail(x) ? '<span class="see">' + ic('eye') + ' ดูรายละเอียด</span>' : det ? '<span class="see">' + ic('right') + ' เปิดดู</span>' : '') + '</div><div class="s">' + sc + '</div>';
+      inner = bub + inner;
+      return det ? '<button type="button" class="item" data-id="' + esc(x.id) + '">' + inner + '</button>' : '<div class="item dim">' + inner + '</div>';
+    }).join('');
+  }).join('');
+  $('sItems').innerHTML = html || '<div class="card empty">ยังไม่มีรายการคะแนน</div>';
+  $('sItems').querySelectorAll('button.item').forEach(function (r) { r.onclick = function () { openItem(S.items.filter(function (x) { return x.id === r.dataset.id; })[0]); }; });
+  var md = S.media || [];   // 📚 สื่อการเรียนที่ครูเปิดให้
+  if (md.length) {
+    var MK = { gslides: '🖥️', slide: '🖥️', gdoc: '📝', doc: '📝', gsheet: '📗', sheet: '📗', pdf: '📕', image: '🖼️', video: '🎬', audio: '🎧', link: '🔗', file: '📄' }, lt = null;
+    $('sItems').insertAdjacentHTML('beforeend', '<div class="sec">📚 สื่อการเรียน<span class="cnt">' + md.length + ' ไฟล์</span></div>' + md.map(function (m, i) {
+      var h = m.t !== lt ? (lt = m.t, m.t ? '<div class="mdtp">📂 ' + esc(m.t) + '</div>' : '') : '';
+      return h + '<button type="button" class="item" data-md="' + i + '"><div class="bub">' + (MK[m.k] || '📄') + '</div><div class="l"><div class="n">' + esc(m.n) + '</div><div class="d">' + (m.d ? '⬇️ ดาวน์โหลดได้' : 'เปิดดู') + '</div></div></button>';
+    }).join(''));
+    $('sItems').querySelectorAll('[data-md]').forEach(function (r) { r.onclick = function () { openMedia(md[+r.dataset.md]); }; });
+  }
+  show('subject', push);
+  cheerQueue(S.items);
+}
+
+/* ---------- 📚 เปิดสื่อ ---------- */
+function mediaUrl(m, how) {
+  var f = m.f, yt = (String(m.u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1], G = { gslides: 'presentation', gdoc: 'document', gsheet: 'spreadsheets' }[m.k];
+  if (!f) return how === 'prev' ? (yt ? 'https://www.youtube.com/embed/' + yt : '') : m.u;
+  if (how === 'prev') return G ? 'https://docs.google.com/' + G + '/d/' + f + '/preview' : 'https://drive.google.com/file/d/' + f + '/preview';
+  if (how === 'dl') return m.k === 'gdoc' ? 'https://docs.google.com/document/d/' + f + '/export?format=pdf' : m.k === 'gslides' ? 'https://docs.google.com/presentation/d/' + f + '/export/pdf' : m.k === 'gsheet' ? 'https://docs.google.com/spreadsheets/d/' + f + '/export?format=xlsx' : 'https://drive.google.com/uc?export=download&id=' + f;
+  return G ? 'https://docs.google.com/' + G + '/d/' + f + '/view' : 'https://drive.google.com/file/d/' + f + '/view';
+}
+function openMedia(m) {
+  var pv = mediaUrl(m, 'prev');
+  if (!pv) { window.open(m.u, '_blank'); return; }
+  var v = document.createElement('div'); v.className = 'mdv';
+  v.innerHTML = '<div class="vh"><button type="button" data-v="x">✕ ปิด</button><b>' + esc(m.n) + '</b></div><iframe allow="autoplay; fullscreen" allowfullscreen></iframe>' +
+    '<div class="vf">' + (m.d && m.f ? '<button type="button" data-v="dl">⬇️ ดาวน์โหลด</button>' : '') + '<button type="button" data-v="open">↗ เปิดเต็มจอ</button></div>';
+  v.querySelector('iframe').src = pv; document.body.appendChild(v); document.body.style.overflow = 'hidden';
+  v.onclick = function (e) {
+    var b = e.target.closest('[data-v]'); if (!b) return;
+    if (b.dataset.v === 'x') { v.remove(); document.body.style.overflow = ''; }
+    else window.open(mediaUrl(m, b.dataset.v === 'dl' ? 'dl' : 'open'), '_blank');
+  };
+}
+
+/* ---------- รายละเอียดรายการ ---------- */
+function openItem(x, push) {
+  I = x;
+  $('iSub').textContent = [x.cat, x.date].filter(Boolean).join(' · ') || 'คะแนนที่ได้';
+  var has = x.published && x.got != null;
+  $('iTotal').innerHTML = (has ? fmt(x.got) : '–') + ' <span>/ ' + fmt(x.full) + '</span>';
+  $('iRing').innerHTML = ring(has ? pct(x.got, x.full) : 0, has && x.full > 0);
+  PICK = []; GRP = {}; renderSend();
+  $('iNote').innerHTML = [x.bonus ? '<span class="tag warn">รวมโบนัส +' + fmt(x.bonus) + '</span>' : '', x.note ? esc(x.note) : ''].filter(Boolean).join(' ');
+  var parts = x.parts || [];
+  $('iParts').innerHTML = parts.length ? '<div class="card-title">' + ic('chart') + ' คะแนนแต่ละส่วน</div>' + parts.map(function (p) {
+    return '<div class="r"><span>' + esc(p.name) + '</span><div class="meter"><i style="width:' + pct(p.got, p.max) + '%;background:' + ringCol(pct(p.got, p.max)) + '"></i></div><span class="v">' + fmt(p.got) + ' <small>/ ' + fmt(p.max) + '</small></span></div>';
+  }).join('') : '';
+  $('iParts').classList.toggle('hidden', !parts.length); $('iPartsGap').classList.toggle('hidden', !parts.length);
+  $('qgrid').innerHTML = (x.qs || []).map(function (q, i) {
+    return '<div class="q ' + (q.got >= q.max ? 'ok' : q.got > 0 ? 'part' : 'no') + '"><small>ข้อ ' + (i + 1) + '</small>' + fmt(q.got) + '/' + fmt(q.max) + '</div>';
+  }).join('');
+  $('iQ').classList.toggle('hidden', !x.qs);
+  var A = x.att;
+  $('iAtt').classList.toggle('hidden', !A); $('iAttGap').classList.toggle('hidden', !A);
+  if (A) {
+    $('attBox').innerHTML = '<div class="ok"><b>' + (A.tot - A.miss) + '/' + A.tot + '</b><span>คาบที่มา</span></div>' +
+      '<div class="' + (A.pct < 80 ? 'bad' : 'pri') + '"><b>' + A.pct + '%</b><span>การมาเรียน</span></div>' +
+      '<div class="' + (A.late ? 'warn' : '') + '"><b>' + A.late + '</b><span>สาย (คาบ)</span></div>' +
+      '<div class="' + (A.miss ? 'bad' : '') + '"><b>' + A.miss + '</b><span>ขาด (คาบ)</span></div>';
+    $('attList').innerHTML = (A.pct < 80 ? '<div class="alert">⚠️ <span>เวลาเรียนต่ำกว่า 80% อาจไม่มีสิทธิ์สอบ (มส.) กรุณาติดต่อครู</span></div>' : '') +
+      (A.list.length ? A.list.slice().reverse().map(function (s) {
+        return '<div class="r"><span>' + esc(thaiDate(s.d)) + (s.n > 1 ? ' (' + s.n + ' คาบ)' : '') + '</span><span class="tag ' + (s.s === 'ขาด' ? 's-abs' : s.s === 'สาย' ? 's-late' : s.s === 'ลา' ? 's-leave' : 's-ok') + '">' + esc(s.s) + '</span></div>';
+      }).join('') : '<div class="hint">มาเรียนครบทุกคาบ 👍</div>');
+  }
+  var files = (x.published && x.got != null && x.files ? x.files : []).concat(x.exam ? [x.exam] : []);
+  $('iFiles').querySelector('.card-title').lastChild.textContent = files.length === 1 && x.exam ? ' ข้อสอบ/เฉลย' : ' กระดาษคำตอบ / ข้อสอบ';
+  $('ftabs').classList.toggle('hidden', files.length < 2);
+  $('ftabs').innerHTML = files.map(function (f, i) { return '<button type="button" class="' + (i ? '' : 'on') + '" data-f="' + i + '">' + esc(f.label) + '</button>'; }).join('');
+  function paint(i) { $('viewer').innerHTML = '<iframe src="' + esc(files[i].preview) + '" title="กระดาษคำตอบ"></iframe>'; $('openLink').href = files[i].view; }
+  $('ftabs').querySelectorAll('button').forEach(function (b) { b.onclick = function () {
+    $('ftabs').querySelectorAll('button').forEach(function (t) { t.classList.toggle('on', t === b); }); paint(+b.dataset.f); }; });
+  $('iFiles').classList.toggle('hidden', !files.length);
+  if (files.length) paint(0); else $('viewer').innerHTML = '';
+  show('item', push);
+  cheerQueue([x]);
+}
+
+/* ---------- 🎉 ข้อความชื่นชม / ให้กำลังใจ (รายการสอบ เมื่อเปิดดูครั้งแรก) ---------- */
+var CHEER = {
+  full: { e: '🏆', t: 'สุดยอด! ได้คะแนนเต็ม', c: '#d97706', m: [
+    'คะแนนเต็มแบบนี้ไม่ได้มาเพราะโชค แต่มาจากความตั้งใจของเธอล้วน ๆ ครูภูมิใจมาก',
+    'เต็มทุกคะแนน! เธอเข้าใจเนื้อหาอย่างลึกซึ้งจริง ๆ รักษามาตรฐานนี้ไว้นะ',
+    'ไร้ที่ติ! วิธีคิดเป็นระบบและแม่นยำมาก เป็นแบบอย่างที่ดีให้เพื่อน ๆ ได้เลย',
+    'ยอดเยี่ยมที่สุด ความพยายามที่ทุ่มเทออกดอกออกผลเต็มที่แล้ว ครูขอปรบมือให้ดัง ๆ',
+    'คะแนนเต็ม! เธอพิสูจน์แล้วว่าคณิตศาสตร์ไม่ใช่เรื่องยากสำหรับคนที่ตั้งใจ',
+    'สมบูรณ์แบบ! ทุกข้อทำได้ถูกต้องครบถ้วน ขอให้สนุกกับการเรียนรู้แบบนี้ต่อไป',
+    'เก่งมาก ๆ ได้เต็มแบบนี้แสดงว่าเธอฝึกฝนมาอย่างดี ครูชื่นชมจากใจจริง',
+    'ไม่พลาดสักคะแนน! นี่คือผลของความละเอียดรอบคอบ เก็บความมั่นใจนี้ไว้ในการสอบครั้งต่อไป'] },
+  pass: { e: '🎉', t: 'ยินดีด้วย สอบผ่านแล้ว', c: '#16a34a', m: [
+    'ยินดีด้วยนะ! เธอทำได้ดีและผ่านเกณฑ์แล้ว ลองทบทวนข้อที่ยังพลาดเพื่อไปให้ถึงคะแนนเต็ม',
+    'ผ่านแล้ว! ความตั้งใจของเธอได้ผล ก้าวต่อไปอีกนิดก็ใกล้คะแนนเต็มแล้ว',
+    'เก่งมาก สอบผ่านได้สวย ๆ ครูเห็นพัฒนาการของเธอชัดเจน',
+    'ทำได้ดีมาก! รักษาความสม่ำเสมอแบบนี้ไว้ แล้วคะแนนจะดีขึ้นเรื่อย ๆ',
+    'ยินดีด้วยกับผลสอบ ข้อที่ยังไม่ได้เต็มคือโอกาสให้เธอเก่งขึ้นอีก',
+    'ผ่านเกณฑ์แล้ว ภูมิใจในตัวเองได้เลย แล้วมาลุยกันต่อในบทถัดไปนะ',
+    'เยี่ยมเลย! พื้นฐานของเธอแน่นขึ้นแล้ว ลองดูกระดาษคำตอบแล้วเก็บรายละเอียดเพิ่มอีกนิด',
+    'สอบผ่านแล้ว ขอบคุณที่ตั้งใจเรียนนะ ครูเชื่อว่าครั้งหน้าเธอทำได้ดีกว่านี้อีก'] },
+  fail: { e: '💪', t: 'สู้ ๆ นะ ครูเป็นกำลังใจให้', c: '#2563eb', m: [
+    'คะแนนครั้งนี้ยังไม่ใช่ตัวตัดสินความสามารถของเธอ ลองดูกระดาษคำตอบว่าพลาดตรงไหน แล้วเราค่อย ๆ แก้ไปด้วยกัน',
+    'ไม่เป็นไรนะ ทุกคนเคยพลาดกันทั้งนั้น สิ่งสำคัญคือไม่ยอมแพ้ ถ้ามีข้อไหนไม่เข้าใจ มาถามครูได้เสมอ',
+    'ครูเห็นความพยายามของเธอนะ ลองทบทวนแบบฝึกทักษะอีกรอบ ครั้งหน้าต้องดีขึ้นแน่นอน',
+    'ล้มแล้วลุกได้เสมอ ใช้ผลสอบครั้งนี้เป็นแผนที่บอกว่าต้องฝึกเรื่องไหนเพิ่ม แล้วเธอจะเก่งขึ้น',
+    'อย่าเพิ่งท้อนะ คณิตศาสตร์ต้องอาศัยการฝึกฝน ลองทำโจทย์วันละนิด แล้วจะเห็นความเปลี่ยนแปลง',
+    'ครั้งนี้ยังไม่ผ่าน แต่ยังมีโอกาสอีกมาก ถ้าไม่เข้าใจตรงไหน เข้ามาคุยกับครูได้เลย ครูยินดีช่วยเสมอ',
+    'คะแนนไม่ได้บอกว่าเธอทำไม่ได้ แค่บอกว่าเธอยังไม่ได้ฝึกพอ เริ่มใหม่ตั้งแต่วันนี้ ครูเชื่อในตัวเธอ',
+    'ทุกความผิดพลาดคือบทเรียน ลองดูวิธีทำในกระดาษคำตอบ แล้วฝึกข้อแบบเดียวกันอีกครั้งนะ สู้ ๆ'] },
+  abs: { e: '📌', t: 'เธอขาดสอบรายการนี้', c: '#dc2626', m: [
+    'ครูไม่พบกระดาษคำตอบของเธอ จึงบันทึกว่าขาดสอบ กรุณาติดต่อครูศาสตราวุฒิโดยเร็วเพื่อขอสอบแก้ (สอบซ่อม) ก่อนสรุปคะแนน'] }
+};
+function cheerKind(x) {
+  if (!x || !x.published || !(x.cat in EXAM_RANK)) return '';
+  if (x.got == null) return x.status === 'ขาดสอบ' ? 'abs' : '';
+  if (!(x.full > 0)) return '';
+  return x.got >= x.full ? 'full' : x.got >= x.full / 2 ? 'pass' : 'fail';
+}
+function cheerKey(x) { return 'cheer:' + recall('sid') + ':' + x.id + ':' + (x.got == null ? x.status : x.got); }
+function cheerFx(col) {
+  var cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10001';
+  document.body.appendChild(cv); var w = cv.width = innerWidth, h = cv.height = innerHeight, g = cv.getContext('2d'), P = [], C = col === 'full' ? ['#f59e0b', '#fbbf24', '#ef4444', '#3b82f6', '#22c55e', '#a855f7'] : ['#22c55e', '#86efac', '#3b82f6', '#fbbf24'];
+  for (var i = 0; i < (col === 'full' ? 180 : 90); i++) P.push({ x: w / 2, y: h * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, s: 4 + Math.random() * 6, r: Math.random() * 6, c: C[i % C.length] });
+  var t0 = Date.now();
+  (function tick() {
+    g.clearRect(0, 0, w, h); P.forEach(function (p) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .2; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+    if (Date.now() - t0 < 3200) requestAnimationFrame(tick); else cv.remove();
+  })();
+}
+function cheerQueue(items) {
+  var q = (items || []).filter(function (x) { return cheerKind(x) && !recall(cheerKey(x)); });
+  if (!q.length || document.getElementById('cheerOv')) return;
+  var x = q[0], k = cheerKind(x), C = CHEER[k], msg = C.m[Math.floor(Math.random() * C.m.length)];
+  store(cheerKey(x), '1');
+  var ov = document.createElement('div'); ov.id = 'cheerOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML = '<div style="background:#fff;border-radius:22px;max-width:380px;width:100%;padding:26px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);border-top:8px solid ' + C.c + ';animation:cheerPop .35s ease-out">' +
+    '<div style="font-size:64px;line-height:1">' + C.e + '</div>' +
+    '<div style="font-size:22px;font-weight:700;color:' + C.c + ';margin:10px 0 4px">' + esc(C.t) + '</div>' +
+    '<div style="color:var(--muted);font-size:15px">' + esc(x.name) + '</div>' +
+    (x.got != null ? '<div style="font-size:40px;font-weight:800;margin:8px 0">' + fmt(x.got) + ' <span style="font-size:20px;color:var(--muted)">/ ' + fmt(x.full) + '</span></div>' : '') +
+    '<div style="font-size:17px;line-height:1.6;margin:10px 0 18px">' + esc(msg) + '</div>' +
+    '<button type="button" style="background:' + C.c + ';color:#fff;border:0;border-radius:12px;padding:11px 28px;font-size:17px;font-weight:600">' + (k === 'abs' ? 'รับทราบ' : 'ขอบคุณครับ/ค่ะ') + '</button>' +
+    '<div style="margin-top:10px;font-size:13px;color:var(--muted)">— ครูศาสตราวุฒิ</div></div>';
+  if (!document.getElementById('cheerCss')) { var st = document.createElement('style'); st.id = 'cheerCss'; st.textContent = '@keyframes cheerPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}'; document.head.appendChild(st); }
+  document.body.appendChild(ov);
+  if (k === 'full' || k === 'pass') cheerFx(k);
+  ov.querySelector('button').onclick = function () { ov.remove(); cheerQueue(q.slice(1)); };
+}
+
+/* ---------- ส่งงาน ---------- */
+function renderSend() {
+  var x = I; dueCheck(x); $('iSend').classList.toggle('hidden', !(x.submit || x.sent || x.closed));
+  var left = x.due ? dueLeft(x.due) : '', urgent = left && dueAt(x.due) - Date.now() < 86400000;
+  $('sendState').innerHTML = (x.due ? '<div class="duebox' + (x.closed ? ' over' : urgent ? ' urgent' : '') + '">⏰ <span>กำหนดส่ง ' + esc(dueTxt(x.due)) +
+      (x.closed ? ' · <b>ปิดรับแล้ว</b>' : left ? ' · ' + left : '') + (x.group ? '<br><small>งานกลุ่ม — ส่งคนเดียวแทนทั้งกลุ่ม</small>' : '') + '</span></div>'
+      : x.group && x.submit ? '<div class="duebox">👥 <span>งานกลุ่ม — ส่งคนเดียวแทนทั้งกลุ่ม</span></div>' : '') +
+    (x.pages && x.submit ? '<div class="duebox">📄 <span>งานนี้ต้องส่ง <b>' + x.pages + ' หน้า</b> — ส่งขาดหรือเกินจะถูกหักคะแนน</span></div>' : '') +
+    (x.sent ? '<div class="okbox">✅ <span>ส่งแล้ว ' + x.sent.n + ' หน้า เมื่อ ' + esc(thaiDate(String(x.sent.at).slice(0, 10))) + ' ' + esc(String(x.sent.at).slice(11)) +
+    (x.published && x.got != null ? ' · ครูตรวจแล้ว' : ' · รอครูตรวจ') +
+    (x.sent.members ? '<br><small>ส่งโดย ' + esc(x.sent.by || '') + ' · สมาชิก: ' + x.sent.members.map(esc).join(', ') + '</small>' : '') +
+    (x.submit ? '<br><small>ส่งใหม่ได้ ไฟล์ใหม่จะแทนที่งานเดิม' + (x.group ? ' (ของทุกคนที่เลือกในกลุ่ม)' : '') + '</small>' : '') + '</span></div>'
+    : x.closed ? '<div class="okbox" style="background:var(--badsoft);color:var(--bad)">⛔ <span>ไม่ได้ส่งงานภายในกำหนด</span></div>' : '') +
+    (x.sent ? '<div class="mywk" id="myWork"></div>' : '');
+  if (x.sent) myWork(x);
+  $('sendForm').classList.toggle('hidden', !x.submit);
+  var gp = $('sendGrp'), ms = x.submit && x.group ? (x.mates || []) : [];
+  gp.classList.toggle('hidden', !ms.length);
+  if (ms.length) {
+    var n = Object.keys(GRP).length;
+    gp.innerHTML = '<div class="t">👥 เลือกเพื่อนในกลุ่ม <small>(' + (n ? 'คุณ + ' + n + ' คน' : 'ยังไม่ได้เลือก') + ')</small></div><div class="me">✓ คุณ (ผู้ส่ง)</div><div class="ls">' +
+      ms.map(function (m) { return '<label><input type="checkbox" value="' + esc(m.id) + '"' + (GRP[m.id] ? ' checked' : '') + '> ' + m.no + '. ' + esc(m.name) + '</label>'; }).join('') + '</div>';
+    gp.querySelectorAll('input').forEach(function (c) { c.onchange = function () { if (c.checked) GRP[c.value] = 1; else delete GRP[c.value]; var k = Object.keys(GRP).length; gp.querySelector('.t small').textContent = '(' + (k ? 'คุณ + ' + k + ' คน' : 'ยังไม่ได้เลือก') + ')'; }; });
+  }
+  $('sendThumbs').innerHTML = PICK.map(function (p, i) {
+    return '<div>' + (p.url ? '<img src="' + p.url + '" alt="">' : '📄<br>' + esc(p.file.name)) + '<span class="pg">' + (i + 1) + '</span><button type="button" data-rm="' + i + '" aria-label="เอาออก">×</button></div>';
+  }).join('');
+  $('sendThumbs').querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { var p = PICK.splice(+b.dataset.rm, 1)[0]; if (p.url) URL.revokeObjectURL(p.url); renderSend(); }; });
+  $('sendBtn').disabled = !PICK.length;
+  $('sendBtn').lastChild.textContent = PICK.length ? ' ส่งงาน (' + PICK.length + ' หน้า/ไฟล์)' : ' ส่งงาน';
+}
+/* 📄 ดูงานที่ตัวเองส่ง: ดึงไฟล์ผ่านระบบ (ไฟล์ไม่ได้แชร์ลิงก์) แล้วให้แตะเปิด */
+var MYWK = {};
+function myWork(x) {
+  var box = $('myWork'); if (!box) return;
+  var k = x.id + '|' + (x.sent && x.sent.at), c = MYWK[k];
+  if (c && c.url) { box.innerHTML = '<a class="btn block ghost" href="' + c.url + '" target="_blank" rel="noopener">📄 เปิดงานที่ส่ง (แตะเพื่อเปิด)</a>'; return; }
+  box.innerHTML = '<button type="button" class="btn block ghost" id="myWorkBtn"' + (c && c.busy ? ' disabled' : '') + '>' + (c && c.busy ? '⏳ กำลังดึงไฟล์… (ไฟล์ใหญ่อาจใช้เวลาราวครึ่งนาที)' : '📄 ดูงานที่ส่ง') + '</button>' + (c && c.err ? '<div class="msg">' + esc(c.err) + '</div>' : '');
+  $('myWorkBtn').onclick = function () {
+    if (!TOK) return;
+    MYWK[k] = { busy: 1 }; myWork(x);
+    var fail = function (e) { var m = (e && e.message) || String(e); MYWK[k] = { err: /SESSION/.test(m) ? 'หมดเวลาเข้าสู่ระบบ กรุณาออกแล้วเข้าใหม่' : 'เปิดไม่สำเร็จ: ' + m.replace(/^Error:\s*/, '') }; if (I === x) myWork(x); };
+    google.script.run.withSuccessHandler(function (r) {
+      var mt = /pdf|image/.test(r.mime) ? r.mime : 'application/pdf';
+      var toBlob = function () { var bin = atob(r.b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mt }); };
+      var p; try { p = fetch('data:' + mt + ';base64,' + r.b64).then(function (q) { return q.blob(); }).catch(toBlob); } catch (e) { p = Promise.resolve().then(toBlob); }
+      p.then(function (bl) { r.b64 = ''; MYWK[k] = { url: URL.createObjectURL(bl) }; if (I === x) myWork(x); }, fail);
+    }).withFailureHandler(fail).stuWorkFile(TOK, x.id);
+  };
+}
+$('sendFile').onchange = function () {
+  var fs = [].slice.call(this.files || []); this.value = ''; $('sendMsg').textContent = '';
+  fs.forEach(function (f) {
+    if (!/^image\/|^application\/pdf$/.test(f.type)) { $('sendMsg').textContent = 'รับเฉพาะรูปภาพหรือ PDF'; return; }
+    if (PICK.length >= 100) { $('sendMsg').textContent = 'เลือกได้ไม่เกิน 100 รูป/ไฟล์'; return; }
+    PICK.push({ file: f, url: /^image\//.test(f.type) ? URL.createObjectURL(f) : '' });
+  });
+  renderSend();
+};
+function ab(blob) { return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = bad; r.readAsArrayBuffer(blob); }); }
+function jpeg(p) {   // ย่อรูปให้ด้านยาวไม่เกิน 1800px แล้วแปลงเป็น JPEG
+  return new Promise(function (ok, bad) {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function (bl) { bl ? ab(bl).then(function (buf) { ok({ buf: buf, w: c.width, h: c.height }); }) : bad(); }, 'image/jpeg', 0.82);
+    };
+    img.onerror = bad; img.src = p.url;
+  });
+}
+var PDFLIB = null;
+function pdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  if (PDFLIB) return PDFLIB;
+  PDFLIB = new Promise(function (ok, bad) {
+    var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+    sc.onload = function () { ok(window.PDFLib); }; sc.onerror = function () { PDFLIB = null; bad(new Error('โหลดตัวรวม PDF ไม่สำเร็จ')); };
+    document.head.appendChild(sc);
+  });
+  return PDFLIB;
+}
+function b64(blob) {   // แปลงเป็น base64 ด้วยตัวอ่านไฟล์ของเบราว์เซอร์ (ไม่สร้างสำเนาข้อความซ้อนหลายชั้น)
+  return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { var t = String(r.result); ok(t.slice(t.indexOf(',') + 1)); }; r.onerror = function () { bad(new Error('อ่านไฟล์ไม่ได้')); }; r.readAsDataURL(blob); });
+}
+/* นับหน้าจากโครงสร้างไฟล์ (/Type /Pages … /Count n) — ไม่ต้องแตกไฟล์ทั้งไฟล์ */
+function pdfCount(u8) {
+  var s = new TextDecoder('latin1').decode(u8), re = /\/Type\s*\/Pages\b[^>]{0,400}?\/Count\s+(\d+)|\/Count\s+(\d+)[^>]{0,400}?\/Type\s*\/Pages\b/g, m, n = 0;
+  while ((m = re.exec(s))) n = Math.max(n, +(m[1] || m[2]) || 0);
+  return n;
+}
+/** เตรียมไฟล์ส่ง: คืน { data: base64, pages, fp }
+ *  - เลือก PDF ไฟล์เดียว (เช่น ส่งออกจากแอปจดโน้ต) → ส่งไฟล์เดิมตรง ๆ ไม่แตก/ประกอบใหม่
+ *    (ไฟล์ลายมือ 10–20 MB ถ้าประกอบใหม่ iPad หน่วยความจำเต็ม หน้าเว็บจะขาวแล้วรีโหลดเอง งานไม่ถูกส่ง)
+ *  - หลายรูป/หลายไฟล์ → รวมเป็น PDF ไฟล์เดียว (หน้า A4) */
+function buildPdf(list) {
+  if (list.length === 1 && !list[0].url) {
+    var f = list[0].file;
+    return ab(f).then(function (buf) {
+      var u = new Uint8Array(buf), head = new TextDecoder('latin1').decode(u.subarray(0, 1024));
+      if (head.indexOf('%PDF') < 0) throw new Error('ไม่ใช่ไฟล์ PDF');
+      var n = 0; try { n = pdfCount(u); } catch (e) {}
+      var cnt = n ? Promise.resolve(n) : pdfLib().then(function (L) { return L.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false }); }).then(function (d) { return d.getPageCount(); }).catch(function () { return 1; });
+      return cnt.then(function (pages) {
+        return pdfPrint(u).then(function (fp) { return fp; }, function () { return ''; }).then(function (fp) {
+          u = buf = null;   // คืนหน่วยความจำ
+          return { blob: f, pages: pages, fp: fp };
+        });
+      });
+    });
+  }
+  return pdfLib().then(function (L) {
+    return L.PDFDocument.create().then(function (doc) {
+      var chain = Promise.resolve();
+      list.forEach(function (p) {
+        chain = chain.then(function () {
+          if (!p.url) return ab(p.file).then(function (buf) { return L.PDFDocument.load(buf, { ignoreEncryption: true }); })
+            .then(function (src) { return doc.copyPages(src, src.getPageIndices()); }).then(function (pages) { pages.forEach(function (pg) { doc.addPage(pg); }); });
+          return jpeg(p).then(function (im) { return doc.embedJpg(im.buf).then(function (e) {
+            var W = 595.28, H = 841.89, land = im.w > im.h; if (land) { var t = W; W = H; H = t; }
+            var m = 18, k = Math.min((W - 2 * m) / im.w, (H - 2 * m) / im.h), w = im.w * k, h = im.h * k;
+            doc.addPage([W, H]).drawImage(e, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+          }); });
+        });
+      });
+      return chain.then(function () { return doc.save(); }).then(function (bytes) {
+        var pages = doc.getPageCount();
+        return pdfPrint(bytes).then(function (fp) { return fp; }, function () { return ''; }).then(function (fp) {
+          return { blob: new Blob([bytes], { type: 'application/pdf' }), pages: pages, fp: fp };
+        });
+      });
+    });
+  });
+}
+$('sendBtn').onclick = function () {
+  if (!PICK.length || !TOK) return;
+  var x = I; dueCheck(x); if (!x.submit) { renderSend(); return; }
+  var mem = x.group ? Object.keys(GRP) : [];
+  if (x.group && !mem.length && !confirm('ยังไม่ได้เลือกเพื่อนในกลุ่ม — ส่งในนามคุณคนเดียวใช่ไหม?')) return;
+  var big = 0; PICK.forEach(function (p) { if (!p.url) big += p.file.size || 0; });
+  if (big > 100 * 1024 * 1024) { $('sendMsg').textContent = 'ไฟล์ PDF ใหญ่ ' + Math.round(big / 1048576) + ' MB เกิน 100 MB — ลดขนาดไฟล์หรือแบ่งส่งเป็นรูป'; return; }
+  $('sendMsg').textContent = ''; loading(true, PICK.length === 1 && !PICK[0].url ? 'กำลังเตรียมไฟล์…' : 'กำลังรวมเป็น PDF…');
+  buildPdf(PICK).then(function (pdf) {
+    if (pdf.blob.size > 100 * 1024 * 1024) { loading(false); $('sendMsg').textContent = 'ไฟล์รวมใหญ่ ' + Math.round(pdf.blob.size / 1048576) + ' MB เกิน 100 MB ลองลดจำนวนหน้า'; return; }
+    if (pdf.blob.size > 25 * 1024 * 1024) {   // ไฟล์ใหญ่เกิน 25 MB ครูและระบบตรวจเปิดดูไม่ได้ → เตือนให้ลดขนาดก่อน (ยังส่งได้)
+      loading(false);
+      if (!confirm('ไฟล์ของคุณใหญ่ ' + Math.round(pdf.blob.size / 1048576) + ' MB (เกิน 25 MB) ระบบตรวจงานเปิดไฟล์นี้ไม่ได้ และอาจถูกหักคะแนน\n\nแนะนำ: ถ่ายรูปใหม่ให้ความละเอียดต่ำลง หรือส่งออก PDF แบบลดขนาด\nกด "ตกลง" เพื่อส่งทั้งอย่างนี้ หรือ "ยกเลิก" เพื่อกลับไปลดขนาดไฟล์')) { $('sendMsg').textContent = 'ยังไม่ได้ส่ง — ลดขนาดไฟล์ให้ไม่เกิน 25 MB แล้วกดส่งอีกครั้ง'; return; }
+      loading(true, 'กำลังส่งงาน…');
+    }
+    if (x.pages && +pdf.pages && +pdf.pages !== +x.pages) {   // จำนวนหน้าไม่ตรง → เตือนก่อนส่ง (ส่งต่อได้ ครูเป็นผู้หักคะแนน)
+      loading(false);
+      if (!confirm('งานนี้ต้องส่ง ' + x.pages + ' หน้า แต่ไฟล์ของคุณมี ' + pdf.pages + ' หน้า (' + (+pdf.pages < +x.pages ? 'ขาด ' + (x.pages - pdf.pages) : 'เกิน ' + (pdf.pages - x.pages)) + ' หน้า)\n\nส่งขาดหรือเกินจะถูกหักคะแนน\nกด "ตกลง" เพื่อส่งทั้งอย่างนี้ หรือ "ยกเลิก" เพื่อกลับไปแก้ไฟล์')) { $('sendMsg').textContent = 'ยังไม่ได้ส่ง — แก้ไฟล์ให้ครบ ' + x.pages + ' หน้าแล้วกดส่งอีกครั้ง'; return; }
+    }
+    loading(true, 'กำลังส่งงาน…');
+    return upPdf(pdf, x).then(function (arg) { sendDone(arg); }, sendFail);
+  }, function (e) { loading(false); $('sendMsg').textContent = 'อ่านไฟล์ไม่สำเร็จ (' + ((e && e.message) || 'ไฟล์อาจเสีย/มีรหัสผ่าน') + ') ลองเลือกใหม่'; });
+  function sendFail(e) {
+    loading(false); var m = (e && e.message) || String(e);
+    $('sendMsg').textContent = /SESSION/.test(m) ? 'หมดเวลาเข้าสู่ระบบ กรุณาออกแล้วเข้าใหม่' : 'ส่งไม่สำเร็จ: ' + m.replace(/^Error:\s*/, '');
+  }
+  function sendDone(arg) {
+    google.script.run.withSuccessHandler(function (r) {
+      loading(false); x.sent = r.members && r.members.length ? { at: r.at, n: r.n, by: 'คุณ', members: r.members } : r; GRP = {}; renderTodo(); PICK.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); }); PICK = [];
+      if (I === x) renderSend();
+      $('sendState').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).withFailureHandler(function (e) {
+      sendFail(e);
+    }).submitWork(TOK, x.id, arg, mem);
+  }
+};
+function gsr(fn, args) { return new Promise(function (ok, bad) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad); r[fn].apply(r, args); }); }
+/** ไฟล์ไม่เกิน 20 MB ส่งครั้งเดียว · ใหญ่กว่านั้น (ถึง 100 MB) อัปโหลดเป็นช่วง ๆ ช่วงละ 8 MB เข้า Drive ก่อน (ลองซ้ำช่วงละ 3 ครั้ง) */
+function upPdf(pdf, x) {
+  var bl = pdf.blob, n = bl.size;
+  if (n <= 20 * 1024 * 1024) return b64(bl).then(function (data) { return { data: data, pages: pdf.pages, fp: pdf.fp }; });
+  return gsr('submitUpStart', [TOK, x.id, n]).then(function (st) {
+    var step = st.chunk || 8388608;
+    function put(at, tries) {
+      if (at >= n) return Promise.reject(new Error('อัปโหลดไม่ครบ กรุณาลองใหม่'));
+      loading(true, 'กำลังอัปโหลด… ' + Math.round(at * 100 / n) + '% (' + Math.round(at / 1048576) + '/' + Math.round(n / 1048576) + ' MB)');
+      return b64(bl.slice(at, Math.min(n, at + step))).then(function (d) { return gsr('submitUpChunk', [TOK, st.key, d, at]); }).then(function (r) {
+        return r.done ? true : put(r.next != null ? r.next : at + step, 0);
+      }, function (e) {
+        if (tries < 2 && !/SESSION|หมดเวลา|ไม่ถูกต้อง/.test((e && e.message) || '')) return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return put(at, tries + 1); });
+        throw e;
+      });
+    }
+    return put(0, 0).then(function () { loading(true, 'กำลังบันทึกงาน…'); return { up: st.key, pages: pdf.pages, fp: pdf.fp }; });
+  });
+}
+
+/* ลายนิ้วมือเนื้อหา PDF: แฮชของเส้นลายมือ (content stream ที่มีเส้นมาก ไม่มีตัวอักษร) + รูปภาพขนาดใหญ่ — ไม่ขึ้นกับลำดับ/เลขอ็อบเจกต์ในไฟล์ */
+function pdfPrint(u8) {
+  try {
+    if (!window.DecompressionStream || !(window.crypto && crypto.subtle) || !u8 || !u8.length) return Promise.resolve('');
+    var s = new TextDecoder('latin1').decode(u8), jobs = [], re = /stream\r?\n/g, m, hex = function (b) { return Array.prototype.map.call(new Uint8Array(b).slice(0, 8), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
+    var sha = function (b) { return crypto.subtle.digest('SHA-256', b).then(hex); };
+    var inflate = function (b) { return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); };
+    while ((m = re.exec(s)) && jobs.length < 400) {
+      var st = m.index + m[0].length, ob = s.lastIndexOf(' obj', m.index); if (ob < 0 || m.index - ob > 3000) continue;
+      var hd = s.slice(ob, m.index); if (/endstream/.test(hd)) continue;
+      var L = hd.match(/\/Length\s+(\d+)(\s+\d+\s+R)?/), en = L && !L[2] ? st + +L[1] : s.indexOf('endstream', st);
+      if (en < st) continue; re.lastIndex = en;
+      var img = /\/Subtype\s*\/Image/.test(hd), w = +(hd.match(/\/Width\s+(\d+)/) || [0, 0])[1], h = +(hd.match(/\/Height\s+(\d+)/) || [0, 0])[1];
+      var body = u8.subarray(st, en);
+      if (img) { if (w >= 400 && h >= 400 && body.length >= 30000) (function (b) { jobs.push(function () { return sha(b).then(function (x) { return 'j' + x; }); }); })(body); continue; }
+      if (!/\/FlateDecode/.test(hd) || /\/Type\s*\/(XRef|ObjStm|Metadata)|\/Length[123]\b|\/Subtype\s*\/(Type1C|CIDFontType0C|OpenType)/.test(hd) || body.length < 1500) continue;
+      (function (b) { jobs.push(function () { return inflate(b).then(function (d) {
+        var t = new TextDecoder('latin1').decode(d), ops = (t.match(/\s[mlc]\s/g) || []).length, bt = (t.match(/\bBT\b/g) || []).length;
+        return ops >= 150 && bt <= 3 ? sha(d).then(function (x) { return 's' + x; }) : '';
+      }, function () { return ''; }); }); })(body);
+    }
+    s = null; var a = [];
+    return jobs.reduce(function (p, j) { return p.then(j).then(function (x) { a.push(x); }, function () {}); }, Promise.resolve()).then(function () { var u = {}; a.forEach(function (x) { if (x) u[x] = 1; }); return Object.keys(u).sort().slice(0, 60).join(' '); }, function () { return ''; });
+  } catch (e) { return Promise.resolve(''); }
+}
+
+/* ---------- 🔄 รีเฟรช / เปิดหน้าใหม่แล้วยังอยู่ที่เดิม ---------- */
+function restoreView(st) {
+  st = st || {};
+  T = D.terms.filter(function (t) { return t.term === st.t; })[0] || D.terms[0];
+  var s = st.s ? T.subjects.filter(function (x) { return x.code === st.s && (!st.sn || x.name === st.sn); })[0] : null;
+  var x = s && st.i ? s.items.filter(function (y) { return y.id === st.i; })[0] : null;
+  renderHome(false);
+  if (s && (st.v === 'subject' || st.v === 'item')) openSubject(s, false);
+  if (x && st.v === 'item') openItem(x, false);
+  if (st.v === 'work') renderWork(false); else if (st.v === 'scores') { $('scTerm').textContent = 'ภาคเรียน ' + T.term; show('scores', false); } else if (st.v === 'media') { medTab(); show('media', false); }
+}
+function curView() { return { v: VIEW, t: T && T.term, s: S && S.code, sn: S && S.name, i: I && I.id }; }
+$('refreshBtn').onclick = function () {
+  var b = $('refreshBtn'); if (b.classList.contains('busy') || !window.SE_FB) return;
+  if (PICK.length && !confirm('มีไฟล์ที่เลือกไว้แต่ยังไม่ได้ส่ง — รีเฟรชแล้วต้องเลือกใหม่ ต้องการต่อไหม?')) return;
+  b.classList.add('busy'); var st = curView(), stop = function () { b.classList.remove('busy'); };
+  SE_FB.checkUpdate('Index').then(function (nu) {
+    if (nu) { try { sessionStorage.setItem('se_view', JSON.stringify(st)); } catch (e) {} location.reload(); return; }
+    google.script.run.withSuccessHandler(function (r) {
+      stop(); if (!r || !r.ok) return;
+      PICK = []; GRP = {}; D = r.data; restoreView(st);
+    }).withFailureHandler(stop).stuResume();
+  }, stop);
+};
+if (window.SE_FB) {   // เปิดหน้าใหม่ (รีเฟรช) ในแท็บเดิม: ยังเข้าสู่ระบบอยู่ ไม่ต้องกรอก PIN ใหม่
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r || !r.ok || D) return;
+    var st = {}; try { st = JSON.parse(sessionStorage.getItem('se_view') || '{}') || {}; } catch (e) {}
+    TOK = r.tok; D = r.data; restoreView(st);
+  }).withFailureHandler(function () {}).stuResume();
+}
+
+/* ---------- ตัดคำภาษาไทยไม่ให้ขาดกลางคำ: ให้ขึ้นบรรทัดใหม่ได้เฉพาะตรงช่องว่าง ---------- */
+(function () {
+  var TH = /[ก-๛]/, SKIP = { SCRIPT: 1, STYLE: 1, OPTION: 1, SELECT: 1, TEXTAREA: 1, INPUT: 1, TITLE: 1 };
+  function fix(node) {
+    if (node.nodeType === 3) {
+      var t = node.nodeValue, p = node.parentNode;
+      if (!p || SKIP[p.nodeName] || (p.classList && p.classList.contains('nw')) || !(TH.test(t) || /\d-\d|@/.test(t))) return;
+      var parts = t.split(/([ \t\n\r]+)/); if (parts.length === 1 && t.length > 30) return;
+      // ติดคำกับตัวเลขที่ตามมา เช่น "เต็ม 10", "ภาคเรียน 2/2569", "โทร 080-328-2823"
+      for (var i = 0; i + 2 < parts.length; i += 2) {
+        var a = parts[i], b = parts[i + 2];
+        if ((TH.test(a) && /^[\d.\/\-–()%:]+$/.test(b) && b.length <= 14) || // คำ + ตัวเลข
+            (/^\d{1,2}$/.test(a) && /^[ก-๛]{1,3}\.[ก-๛]{1,2}\.$/.test(b))) { // 21 ต.ค.
+          parts.splice(i, 3, a + String.fromCharCode(160) + b); i -= 2; }
+      }
+      var f = document.createDocumentFragment();
+      parts.forEach(function (s) {
+        if (!s) return;
+        if (/^[ \t\n\r]+$/.test(s) || s.length > 30 || (!TH.test(s) && !/\d-\d|@/.test(s))) { f.appendChild(document.createTextNode(s)); return; }
+        var sp = document.createElement('span'); sp.className = 'nw'; sp.textContent = s; f.appendChild(sp);
+      });
+      p.replaceChild(f, node);
+    } else if (node.nodeType === 1 && !SKIP[node.nodeName] && !(node.classList && node.classList.contains('nw'))) {
+      [].slice.call(node.childNodes).forEach(fix);
+    }
+  }
+  fix(document.body);
+  new MutationObserver(function (ms) { ms.forEach(function (m) {
+    if (m.type === 'characterData') { fix(m.target); return; }
+    [].forEach.call(m.addedNodes, fix);
+  }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+
+/* ---------- 🔔 การแจ้งเตือน (กระดิ่งในแอป + แจ้งเตือนในมือถือ) ---------- */
+var NT_VAPID = 'BLYENhwvi-S0SetDG91wLjWqH6xP4-3J2rJGqSqgO7ApdaKd8rzhbDGYmpv0HJTUijSWTpakQgaW4wHRTsTLQ-w', NTL = [], NT_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+var NT_API = 'https://script.google' + '.com/macros/s/AKfycbytfA0FUcixIlzJ1Im3ISGQLjE7mZeY4mZ1fmxa9yZS_lrHb2ngDJsx0nSvH0JGhAb-cg/exec';
+function ntRun(fn, args) {   // เรียก Apps Script ตรงด้วย token ของนักเรียน
+  var u = window.SE_FB && SE_FB.user && SE_FB.user(); if (!u) return Promise.reject(new Error('SESSION'));
+  return u.getIdToken().then(function (t) { args = (args || []).slice(); args[0] = t;
+    return fetch(NT_API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args, be: 'fs' }) }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.e); return j.r; }); });
+}
+function ntSeen() { return recall('nt_seen'); }
+function ntBadge() { var n = NTL.filter(function (x) { return x.t > ntSeen(); }).length, b = $('nBadge'); b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hidden', !n); }
+function ntLoad() { if (!window.SE_FB || !D) return; ntRun('stuNotes', [TOK]).then(function (L) { NTL = L || []; ntBadge(); }).catch(function () {}); }
+function ntState() {   // ok | ask | denied | ios-home | nosup
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var home = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return ios && !home ? 'ios-home' : 'nosup';
+  return Notification.permission === 'granted' ? (recall('nt_on') ? 'ok' : 'ask') : Notification.permission === 'denied' ? 'denied' : 'ask';
+}
+function ntLoadSdk() {
+  if (window.firebase && firebase.messaging) return Promise.resolve();
+  return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = NT_SDK + 'firebase-messaging-compat.js'; s.onload = ok; s.onerror = function () { bad(new Error('โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ต')); }; document.head.appendChild(s); });
+}
+function ntSubscribe(quiet) {
+  var p = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  return Promise.resolve(p).then(function (perm) {
+    if (perm !== 'granted') throw new Error(perm === 'denied' ? 'ไม่ได้รับอนุญาต — เปิดได้ที่ การตั้งค่า > การแจ้งเตือน ของเครื่อง' : 'ยังไม่ได้อนุญาต');
+    return navigator.serviceWorker.register('firebase-messaging-sw.js');
+  }).then(function (reg) {
+    return ntLoadSdk().then(function () { return firebase.messaging().getToken({ vapidKey: NT_VAPID, serviceWorkerRegistration: reg }); });
+  }).then(function (t) {
+    if (!t) throw new Error('ขอรหัสเครื่องไม่สำเร็จ ลองใหม่อีกครั้ง');
+    if (quiet && recall('nt_tok') === t) return;
+    return ntRun('stuPushReg', [TOK, t, navigator.userAgent]).then(function () { store('nt_tok', t); });
+  }).then(function () { store('nt_on', '1'); renderNtCard(); });
+}
+function renderNtCard() {
+  var st = ntState(), el = $('ntCard'); if (!el) return;
+  if (st === 'ok' || st === 'nosup' || recall('nt_hide')) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="ntcard"><span class="uico" style="--c:#0ea5e9;font-size:20px"><svg><use href="#u-phone"/></svg></span><div class="x"><b>เปิดรับแจ้งเตือนในมือถือ</b><small>' +
+    (st === 'denied' ? 'เครื่องนี้ปิดการแจ้งเตือนไว้ — เปิดได้ที่ การตั้งค่า › การแจ้งเตือน' : 'รู้ทันทีเมื่อมีงานใหม่ ใกล้ครบกำหนด หรือครูประกาศคะแนน') + '</small></div>' +
+    (st === 'denied' ? '' : '<button type="button" class="btn sm" id="ntOn">เปิด</button>') + '<button type="button" class="ntx" id="ntHide" aria-label="ซ่อน">✕</button></div>';
+  if ($('ntOn')) $('ntOn').onclick = ntOpenHelp;
+  $('ntHide').onclick = function () { store('nt_hide', '1'); renderNtCard(); };
+}
+function ntSheet(html) {
+  var ov = document.createElement('div'); ov.className = 'ntov';
+  ov.innerHTML = '<div class="ntpan" role="dialog">' + html + '</div>';
+  ov.onclick = function (e) { if (e.target === ov || e.target.closest('[data-ntx]')) ov.remove(); };
+  document.body.appendChild(ov); return ov;
+}
+function ntOpenHelp() {
+  var st = ntState();
+  var ov = ntSheet('<div class="ph"><b>📲 เปิดรับแจ้งเตือน</b><button type="button" class="ntx" data-ntx="1">✕</button></div>' +
+    (st === 'ios-home' ? '<div class="card"><b>iPhone / iPad ต้องเพิ่มไว้ที่หน้าจอโฮมก่อน</b><ol class="steps"><li>กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ด้านล่างของ Safari</li><li>เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด เพิ่ม</li><li>ปิด Safari แล้วเปิด <b>Sir\'Earth Class</b> จากไอคอนบนหน้าจอโฮม</li><li>เข้าสู่ระบบ แล้วกด <b>"เปิดรับแจ้งเตือน"</b> อีกครั้ง</li></ol><small style="color:var(--muted)">ต้องเป็น iOS 16.4 ขึ้นไป</small></div>'
+      : '<p style="margin:0">กด <b>เปิดรับแจ้งเตือน</b> แล้วกด <b>อนุญาต</b> ที่เครื่องถาม · ปิดได้ทุกเมื่อในการตั้งค่าของเครื่อง</p><button type="button" class="btn block" id="ntGo">🔔 เปิดรับแจ้งเตือน</button><div class="msg" id="ntMsg"></div>'));
+  var go = ov.querySelector('#ntGo'); if (!go) return;
+  go.onclick = function () {
+    go.disabled = true; go.textContent = 'กำลังเปิด…';
+    ntSubscribe(false).then(function () { ov.remove(); ntToast('เปิดรับแจ้งเตือนแล้ว ✓'); })
+      .catch(function (e) { go.disabled = false; go.textContent = '🔔 เปิดรับแจ้งเตือน'; ov.querySelector('#ntMsg').textContent = e.message || String(e); });
+  };
+}
+function ntToast(t) { var e = $('ntToast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.add('hidden'); }, 2600); }
+$('nBell').onclick = function () {
+  var last = ntSeen();
+  var ic = function (k) { return k === 'คะแนน' ? '📊' : k === 'งานใหม่' ? '📝' : k === 'ใกล้ครบกำหนด' ? '⏰' : k === 'งานค้าง' ? '📥' : k === 'เวลาเรียน' ? '🕒' : '📣'; };
+  ntSheet('<div class="ph"><b>🔔 การแจ้งเตือน</b><button type="button" class="ntx" data-ntx="1">✕</button></div>' +
+    (ntState() === 'ask' || ntState() === 'ios-home' ? '<button type="button" class="btn ghost block" id="ntOn2">📲 เปิดรับแจ้งเตือนในมือถือ</button>' : '') +
+    (NTL.length ? '<div class="ntl">' + NTL.map(function (x) { return '<div class="' + (x.t > last ? 'new' : '') + '"><span class="i">' + ic(x.k) + '</span><span class="x"><b>' + esc(String(x.h).replace(/^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\uFE0F])+\s*/, '')) + '</b><small>' + esc(x.b) + '</small></span><small class="t">' + esc(thaiDate(x.t.slice(0, 10))) + '</small></div>'; }).join('') + '</div>' : '<div class="empty">ยังไม่มีการแจ้งเตือน</div>'));
+  var b2 = $('ntOn2'); if (b2) b2.onclick = function () { document.querySelector('.ntov').remove(); ntOpenHelp(); };
+  if (NTL.length) store('nt_seen', NTL[0].t); ntBadge();
+};
+var _renderHome0 = renderHome;
+renderHome = function (push) { _renderHome0(push); renderNtCard(); if (!ntLoad._t || Date.now() - ntLoad._t > 6e4) { ntLoad._t = Date.now(); ntLoad(); if (ntState() === 'ok') ntSubscribe(true).catch(function () {}); } };
+</script>
+</body>
+</html>
