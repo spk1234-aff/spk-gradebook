@@ -45,6 +45,7 @@
   function when(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
   var cached = null; try { cached = localStorage.getItem(key); } catch (e) {}
   var t0 = Date.now();
+  if (window.SE_GH && !/-test/.test(location.pathname)) try { localStorage.removeItem('gb_page_' + page); if (page === 'Admin') localStorage.removeItem('se_core'); } catch (e) {}   // ล้างแคชชุดเดิมจาก Apps Script
   google.script.run.withSuccessHandler(function (h) {
     try { localStorage.setItem(key, h); } catch (e) {}
     if (!shown) when(function () { show(h); });
