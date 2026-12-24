@@ -1380,7 +1380,8 @@ function fsGetMany_(s, paths, masks) {
 
 /** ดึงทุกวิชา/ทุกห้องของภาคเรียนล่าสุดจาก SPK Pro แล้วทับข้อมูลเช็กชื่อเดิม */
 function smartSyncAll_(onlySubId, full, keep) {
-  SMART_NEWSTU_ = 0;
+  var RP = PropertiesService.getScriptProperties();
+  SMART_NEWSTU_ = RP.getProperty('ROSTER_NEW') ? 1 : 0; RP.deleteProperty('ROSTER_NEW');   // Daily Math เพิ่งอัปเดตรายชื่อ → คิดเวลาเรียนใหม่
   var s = smartLogin_(), out = [], last = PropertiesService.getScriptProperties().getProperty('SPK_LAST');
   /* ดึงเฉพาะ 14 วันก่อนการดึงครั้งล่าสุดเป็นต้นไป (คาบเก่ากว่านั้นเก็บไว้เหมือนเดิม) — ประหยัดโควตา SPK Pro */
   var cut = !full && last ? Utilities.formatDate(new Date(new Date(last.slice(0, 10) + 'T00:00:00+07:00').getTime() - 14 * 864e5), 'Asia/Bangkok', 'yyyy-MM-dd') : '';
@@ -1434,14 +1435,14 @@ function smartSyncAll_(onlySubId, full, keep) {
   return out;
 }
 
-/** ซิงก์รายชื่อจาก SPK Pro ลงชีตนักเรียน (เฉพาะห้องที่สอน) — เก็บ PIN เดิม สร้าง PIN 4 หลักให้คนใหม่ */
+/** ซิงก์รายชื่อจาก SPK Pro ลงชีตนักเรียน (เฉพาะห้องที่สอน) — เก็บ PIN เดิม สร้าง PIN 4 หลักให้คนใหม่ · เอาคนที่ลาออก/ย้ายออกใน SPK Pro ออก (คะแนนเดิมยังเก็บไว้) */
 function smartRoster_(s, term, rooms) {
   var lv = {};
   rooms.forEach(function (r) { var m = String(r).match(/ม\.(\d)/); if (m) lv['ss_roster/L' + m[1]] = 1; });
   var docs = fsGetMany_(s, Object.keys(lv)), list = [];
   Object.keys(docs).forEach(function (k) {
     var m = docs[k].s || {};
-    Object.keys(m).forEach(function (id) { var x = m[id]; if (x && x.id && x.status !== 'left' && rooms.indexOf(x.cls) >= 0) list.push(x); });
+    Object.keys(m).forEach(function (id) { var x = m[id]; if (x && x.id && (!x.status || x.status === 'active') && rooms.indexOf(x.cls) >= 0) list.push(x); });
   });
   if (!list.length) return 'รายชื่อ ' + term + ': ไม่พบห้องที่สอนใน SPK Pro';
   var pins = {}, used = {}, made = 0;
@@ -1455,11 +1456,24 @@ function smartRoster_(s, term, rooms) {
   var cur = {}, cols = ['ห้อง', 'เลขที่', 'ชื่อ – สกุล', 'PIN'];
   table_(SH.stu).objs().forEach(function (o) { if (o['ภาคเรียน'] === term) cur[norm_(o['เลขประจำตัว'])] = cols.map(function (c) { return norm_(o[c]); }).join('|'); });
   var diff = rows.filter(function (r) { return cur[r['เลขประจำตัว']] !== cols.map(function (c) { return norm_(r[c]); }).join('|'); });
-  if (!diff.length) return 'รายชื่อ ' + term + ': ' + rows.length + ' คน · ไม่มีอะไรเปลี่ยน';
+  /* คนที่ไม่อยู่ในห้องที่สอนแล้ว (ลาออก/ย้ายออก/ย้ายไปห้องที่ไม่ได้สอน) → เอาออกจากภาคเรียนนี้
+     ดูเฉพาะห้องที่ SPK Pro มีรายชื่อ · ถ้าหายเกิน 5 คนพร้อมกันถือว่าข้อมูลผิดปกติ ไม่ลบเอง */
+  var inSpk = {}, hasRoom = {}, gone = {}, goneTxt = '';
+  list.forEach(function (x) { inSpk[norm_(x.id)] = 1; hasRoom[x.cls] = 1; });
+  table_(SH.stu).objs().forEach(function (o) { var id = norm_(o['เลขประจำตัว']); if (o['ภาคเรียน'] === term && hasRoom[o['ห้อง']] && id && !inSpk[id]) gone[id] = norm_(o['ชื่อ – สกุล']) + ' ' + o['ห้อง']; });
+  var goneIds = Object.keys(gone);
+  if (goneIds.length > 5) { goneTxt = ' · ⚠️ ไม่พบใน SPK Pro ' + goneIds.length + ' คน (ไม่ลบให้ กรุณาตรวจรายชื่อ)'; goneIds = []; }
+  if (goneIds.length) {
+    var lk = LockService.getScriptLock(); lk.waitLock(30000);
+    try { removeRows_(SH.stu, function (r, t) { return t.get(r, 'ภาคเรียน') === term && gone[t.get(r, 'เลขประจำตัว')]; }); } finally { lk.releaseLock(); }
+    SMART_NEWSTU_ += goneIds.length;   // ให้คิดเวลาเรียนใหม่
+    goneTxt = ' · เอาออก ' + goneIds.length + ' (' + goneIds.map(function (i) { return gone[i]; }).join(', ') + ')';
+  }
+  if (!diff.length) return 'รายชื่อ ' + term + ': ' + rows.length + ' คน' + (goneTxt || ' · ไม่มีอะไรเปลี่ยน');
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try { var res = upsert_(SH.stu, diff); } finally { lock.releaseLock(); }
   SMART_NEWSTU_ += res.added || 0;
-  return 'รายชื่อ ' + term + ': ' + rows.length + ' คน · เพิ่มใหม่ ' + res.added + (made ? ' · สร้าง PIN ใหม่ ' + made : '');
+  return 'รายชื่อ ' + term + ': ' + rows.length + ' คน · เพิ่มใหม่ ' + res.added + (made ? ' · สร้าง PIN ใหม่ ' + made : '') + goneTxt;
 }
 
 function smartApply_(sub, room, sess, docs, cut, keep) {

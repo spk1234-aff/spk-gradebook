@@ -1159,7 +1159,7 @@ function renderDel(list) {
 }
 $('aDelBtn').onclick = function () { call('adminDeleted', [TOK, SUB.id, ROOM], renderDel); };
 $('spkBtn').onclick = function () {   // เลือกได้ 2 แบบ: ดึงเฉพาะที่เปลี่ยน (คงคาบที่แก้เอง/ลบไว้) · แทนที่ทั้งหมด
-  medSheet('ดึงจาก SPK Pro', 'รายชื่อ: เพิ่ม/อัปเดต PIN เดิมไม่เปลี่ยน · เวลาเรียน: ทุกวิชา ทุกห้อง', [
+  medSheet('ดึงจาก SPK Pro', 'รายชื่อ: เพิ่ม/อัปเดต/เอาคนที่ย้ายออกออก PIN เดิมไม่เปลี่ยน · เวลาเรียน: ทุกวิชา ทุกห้อง', [
     { ic: '🔄', t: 'ดึงเฉพาะที่เปลี่ยน (แนะนำ)', d: 'คงคาบที่ครูเช็กเอง ย้าย หรือลบไว้ในแอป', fn: function () { spkPull(true); } },
     { ic: '♻️', t: 'แทนที่ทั้งหมดด้วยข้อมูล SPK', d: 'คาบที่แก้เอง/ลบไว้ในแอปจะถูกแทนที่ด้วยข้อมูลจาก SPK', cls: 'dan', fn: function () {
       if (confirm('แทนที่ข้อมูลเช็กชื่อในแอป (รวมที่แก้เองหรือลบไว้) ด้วยข้อมูลจาก SPK Pro ทุกวิชา ทุกห้อง?')) spkPull(false); } }
@@ -1169,10 +1169,10 @@ function spkPull(keep) {
   call('adminSyncSpk', [TOK, null, keep], function (r) {
     $('spkLast').textContent = 'ดึงล่าสุด ' + (r.last || '') ; DIRTY = false; loadAtt();
     var ros = r.lines.filter(function (l) { return /^รายชื่อ/.test(l); }), rooms = r.lines.filter(function (l) { return !/^รายชื่อ/.test(l); });
-    var added = ros.some(function (l) { return /เพิ่มใหม่ [1-9]/.test(l); });
+    var added = ros.some(function (l) { return /เพิ่มใหม่ [1-9]|เอาออก/.test(l); });
     var warn = r.lines.filter(function (l) { return /⚠️|ไม่พบ/.test(l); });
     var mine = rooms.filter(function (l) { return l.indexOf(ROOM + ':') >= 0; })[0] || '';
-    if (warn.length || added) alert('ผลการดึงจาก SPK Pro\n\n' + r.lines.join('\n') + (added ? '\n\nมีนักเรียนใหม่ — โหลดหน้านี้ใหม่เพื่อดูรายชื่อล่าสุด' : ''));
+    if (warn.length || added) alert('ผลการดึงจาก SPK Pro\n\n' + r.lines.join('\n') + (added ? '\n\nรายชื่อนักเรียนเปลี่ยน — โหลดหน้านี้ใหม่เพื่อดูรายชื่อล่าสุด' : ''));
     else if (/^\S+ \S+: 0 คาบ/.test(mine)) toast('ดึงแล้ว ✓ แต่ ' + ROOM + ' ยังไม่มีการเช็กชื่อใน SPK Pro');
     else toast('ดึงจาก SPK Pro แล้ว ✓ ' + rooms.length + ' ห้อง · ' + ROOM + ' ' + (mine.split(' · ')[0].split(': ')[1] || ''));
   });
