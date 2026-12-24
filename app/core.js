@@ -2920,14 +2920,25 @@ var COLL_NAME = {}; Object.keys(FS_COLL).forEach(function (n) { COLL_NAME[FS_COL
 CORE.start = function (db) {
   CORE.db = db;
   if (CORE.ready) return CORE.ready;
-  var names = Object.keys(FS_COLL), waiting = names.length + 1;
+  var names = Object.keys(FS_COLL), waiting = names.length + 1, gen = CORE.gen = (CORE.gen || 0) + 1;
+  /* ตัวฟังที่หลุด (เช่น เครื่องพักนาน สิทธิ์หมดอายุชั่วคราว) Firestore จะปิดถาวร → ต่อใหม่เอง ไม่ให้หน้าจอค้างข้อมูลเก่า */
+  var watch = function (sub, started) {
+    var wait = 3000, go = function () {
+      if (CORE.gen !== gen) return;
+      CORE.listeners.push(sub(function () { wait = 3000; }, function (e) {
+        if (!started()) { bad0(e); return; }
+        console.warn('ต่อตัวฟังใหม่', e && e.code); setTimeout(go, wait); wait = Math.min(wait * 2, 60000);
+      }));
+    };
+    go();
+  }, bad0 = function () {};
   CORE.ready = new Promise(function (ok, bad) {
-    var done = function () { if (--waiting === 0) ok(); };
+    var done = function () { if (--waiting === 0) ok(); }; bad0 = bad;
     setTimeout(function () { if (waiting > 0) { waiting = 0; ok(); } }, 8000);   // ออฟไลน์: ใช้ข้อมูลในเครื่องไปก่อน
     names.forEach(function (name) {
       var first = true;
-      CORE.listeners.push(db.collection(FS_COLL[name]).onSnapshot({ includeMetadataChanges: true }, function (snap) {
-        var ch = {}, srv = !snap.metadata.fromCache; if (srv) CORE.srvSeen[name] = 1;
+      watch(function (live, fail) { return db.collection(FS_COLL[name]).onSnapshot({ includeMetadataChanges: true }, function (snap) {
+        live(); var ch = {}, srv = !snap.metadata.fromCache; if (srv) CORE.srvSeen[name] = 1;
         snap.forEach(function (doc) { var d = doc.data(); if (d && d.rows) ch[d.k != null ? d.k : doc.id] = d.rows; });
         try { snap.docChanges({ includeMetadataChanges: true }).forEach(function (c) {   // จำสถานะล่าสุดของเซิร์ฟเวอร์ ไว้รวมการแก้ไขตอนบันทึก
           var bk = FS_COLL[name] + '/' + c.doc.id;
@@ -2939,16 +2950,16 @@ CORE.start = function (db) {
         FSD_[name] = { chunks: ch }; FS_TC_ = {};
         if (!first && !snap.metadata.hasPendingWrites && CORE.onRemote) CORE.onRemote(name, before, ch);
         if (first && (srv || snap.size)) { first = false; done(); }
-      }, function (e) { bad(e); }));
+      }, fail); }, function () { return !first; });
     });
-    CORE.listeners.push(db.collection('cfg').doc('main').onSnapshot(function (doc) {
-      FSD_.__cfg = doc.exists ? doc.data() : {}; FS_CFG_ = null;
+    watch(function (live, fail) { return db.collection('cfg').doc('main').onSnapshot(function (doc) {
+      live(); FSD_.__cfg = doc.exists ? doc.data() : {}; FS_CFG_ = null;
       if (waiting > 0 && (!doc.metadata.fromCache || doc.exists)) { if (!CORE._cfgDone) { CORE._cfgDone = 1; done(); } }
-    }, function (e) { bad(e); }));
+    }, fail); }, function () { return !!CORE._cfgDone; });
   });
   return CORE.ready;
 };
-CORE.stop = function () { CORE.listeners.forEach(function (u) { try { u(); } catch (e) {} }); CORE.listeners = []; CORE.ready = null; FSD_ = {}; CORE._cfgDone = 0; CORE.base = {}; CORE.srvSeen = {}; };
+CORE.stop = function () { CORE.gen = (CORE.gen || 0) + 1; CORE.listeners.forEach(function (u) { try { u(); } catch (e) {} }); CORE.listeners = []; CORE.ready = null; FSD_ = {}; CORE._cfgDone = 0; CORE.base = {}; CORE.srvSeen = {}; };
 
 /** ปลายทางการเขียนในหน้าเว็บ: เก็บไว้ก่อน แล้วส่งรวดเดียวหลังคำสั่งทำงานเสร็จ */
 fsSink_ = function (docs, isView) {

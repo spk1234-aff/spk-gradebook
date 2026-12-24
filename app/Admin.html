@@ -918,7 +918,7 @@ function start(data) {
   $('termSel').value = DATA[last] ? DATA[last].term : terms[0]; fillSubs(); $('subSel').value = String(last);
   if ($('subSel').value !== String(last)) $('subSel').selectedIndex = 0;
   $('aDate').value = today(); fillPer();
-  showTab(TAB); pickSub();
+  showTab(TAB); pickSub(); pubHook();
 }
 function fillSubs() {
   var t = $('termSel').value;
@@ -1448,6 +1448,25 @@ $('stCopy').onclick = function () {
     return run(false);
   }, 'คัดลอก');
 };
+/* ---------- สถานะประกาศ: ตามเครื่องอื่นทันที (DATA โหลดครั้งเดียวตอนเปิดแอป และอาจมาจากแคชในเครื่อง) ---------- */
+function pubHook() {   // ฟังรายการคะแนนที่เปลี่ยนจากเครื่องอื่น
+  var c = window.SE_CORE; if (!c || !c.onRemote || c.pubUi) return; c.pubUi = 1;
+  var f = c.onRemote, tm = null;
+  c.onRemote = function (name) { var r = f.apply(c, arguments); if (name === 'รายการคะแนน') { clearTimeout(tm); tm = setTimeout(pubSync, 300); } return r; };
+}
+function pubSync() {   // ปรับเฉพาะสถานะประกาศ ไม่แตะคะแนนที่กำลังพิมพ์
+  if (!window.SE_CORE || !TOK) return;
+  callP('adminData', []).then(function (d) {
+    var P = {}, n = 0; (d || []).forEach(function (s) { s.items.forEach(function (it) { P[it.id] = it.pub; }); });
+    DATA.forEach(function (s) { s.items.forEach(function (it) { if (P[it.id] !== undefined && P[it.id] !== it.pub) { it.pub = P[it.id]; n++; } }); });
+    if (!n || !SUB) return;
+    var by = {}; SUB.items.forEach(function (it) { by[it.id] = it; });
+    document.querySelectorAll('#shWrap [data-lk]').forEach(function (e) { var it = by[e.getAttribute('data-lk')]; if (it) e.textContent = it.pub ? '' : ' 🔒'; });
+    if (TAB === 'score') { var it = curItem(); if (it && it.pub !== PUB0) { PUB0 = it.pub; $('sPub').checked = it.pub; renderInfo(); } }
+    else if (TAB === 'sum') renderSum();
+    else if (TAB === 'home' || TAB === 'work') loadHome();
+  }).catch(function (e) { console.warn(e); });
+}
 function applyData(data, sel) {
   DATA = data; var i = -1; DATA.forEach(function (s, k) { if (s.id === SUB.id) i = k; });
   if (i < 0) return; SUB = DATA[i]; $('termSel').value = SUB.term; fillSubs(); $('subSel').value = String(i); fillItems(sel);
@@ -5676,6 +5695,7 @@ function shGroups() { var its = SUB.items.filter(function (it) { return !it.hide
 function loadSheet() {
   SHE = {}; $('shWrap').innerHTML = '<div class="empty">กำลังโหลด…</div>'; shBar();
   call('adminSummary', [TOK, SUB.id, ROOM], function (r) { MS = r; ANY = anyMap(r); renderSheet(); });
+  pubSync();
 }
 function shMine(id) {
   var mine = JSON.parse(JSON.stringify(MS[id] || {}));
@@ -5698,7 +5718,7 @@ function renderSheet() {
   if (!G.length) { $('shWrap').innerHTML = '<div class="empty">ยังไม่มีงาน/การสอบ — เพิ่มได้ที่เมนู งาน/สอบ</div>'; return; }
   var pw = function (g) { return r2(g.items.reduce(function (a, it) { return a + (it.grp ? 0 : (W0[it.id] || 0)); }, 0) + (function () { var gs = {}; g.items.forEach(function (it) { if (it.grp) gs[it.grp] = 1; }); return (SUB.groups || []).filter(function (x) { return gs[x.id]; }).reduce(function (a, x) { return a + (+x.score || 0); }, 0); })()); };
   var h1 = '<tr><th class="nm" rowspan="2">เลขที่ · ชื่อ</th>' + G.map(function (g) { return '<th class="per" colspan="' + (g.items.length + 1) + '">' + esc(g.p) + '</th>'; }).join('') + '<th class="per" rowspan="2">รวม</th><th class="per" rowspan="2">เกรด</th></tr>';
-  var h2 = '<tr>' + G.map(function (g) { return g.items.map(function (it) { return '<th title="' + esc(it.name) + '">' + esc(shortName(it.name)) + '<br>/' + it.full + (it.pub ? '' : ' 🔒') + '</th>'; }).join('') + '<th>รวม<br>/' + pw(g) + '</th>'; }).join('') + '</tr>';
+  var h2 = '<tr>' + G.map(function (g) { return g.items.map(function (it) { return '<th title="' + esc(it.name) + '">' + esc(shortName(it.name)) + '<br>/' + it.full + '<span data-lk="' + esc(it.id) + '">' + (it.pub ? '' : ' 🔒') + '</span></th>'; }).join('') + '<th>รวม<br>/' + pw(g) + '</th>'; }).join('') + '</tr>';
   var body = st.map(function (o, ri) {
     var mine = MS[o.id] || {}, c = shCalc(o.id, G);
     return '<tr data-r="' + ri + '"><td class="nm" title="' + esc(o.name) + '"><i>' + esc(o.no) + '</i> ' + esc(o.name) + '</td>' + G.map(function (g) {
