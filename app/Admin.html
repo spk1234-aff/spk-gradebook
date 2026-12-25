@@ -148,7 +148,7 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(2
 .gphd{font-weight:500;color:var(--navy);font-size:14.5px;margin-top:12px} .gphd small{font-weight:400;color:var(--muted)}
 #mGrp{margin:0 0 10px} .sheet.gpt td{text-align:center;padding:7px 10px} .sheet.gpt td.nm{text-align:left} @media(max-width:600px){.sheet.gpt .nm{min-width:150px;max-width:165px}} .gpt td.run b{font-size:16px;color:var(--navy)} .gpt td.run small,.gpt td small{color:var(--muted);font-weight:400}
 .gpt .wait{color:#b45309;font-size:12.5px} .gpt .zero{color:var(--abs)} .gpt .cut{text-decoration:line-through;color:var(--muted)} .gpt .off{color:var(--muted)}
-.gpt thead th button{border:0;background:none;font:inherit;color:var(--primary);padding:0;line-height:1.3} .gpt thead th small{display:block;font-weight:400}
+.gpt thead th button{display:block;width:130px;margin:0 auto;white-space:normal;overflow-wrap:anywhere;border:0;background:none;font:inherit;color:var(--primary);padding:0;line-height:1.3} .gpt thead th small{display:block;font-weight:400}
 .gpnote{font-size:13px;color:var(--muted);margin:8px 2px;line-height:1.6}
 
 /* สถิติ */
@@ -1076,7 +1076,7 @@ function renderGp(D) {
   $('mHead').innerHTML = '<div><b>' + q.d + '/' + q.n + '</b><span>ลงคะแนนครบ (ชิ้น)</span></div><div><b>' + q.a + '/' + q.f + '</b><span>เก็บแล้ว (คะแนนดิบ)</span></div><div><b>' + avg + '</b><span>เฉลี่ย /' + sc + '</span></div>';
   if (!D.rows.length || !D.on.length) { $('mList').innerHTML = '<div class="empty">' + (D.rows.length ? 'กลุ่มนี้ยังไม่ได้สั่งงาน' : 'ไม่มีรายชื่อนักเรียนห้องนี้') + '</div>'; return; }
   $('mList').innerHTML = '<div class="shwrap"><table class="sheet gpt"><thead><tr><th class="nm">เลขที่ · ชื่อ</th><th>คิดเป็น<small>เต็ม ' + sc + '</small></th><th>รวมดิบ<small>เฉพาะที่ตรวจแล้ว</small></th>' + (diff ? '<th>ปพ.5 ตอนนี้<small>ตามเงื่อนไขกลุ่ม</small></th>' : '') + D.on.map(function (it) {
-      return '<th title="' + esc(it.name) + '"><button type="button" data-id="' + esc(it.id) + '">' + esc(shortName(it.name)) + '</button><small>เต็ม ' + r2(it.full) + '</small>' + (D.W[it.id] ? '<small class="wait">ค้าง ' + D.W[it.id] + ' คน</small>' : '<small class="g-done">✓ ครบ</small>') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      return '<th title="' + esc(it.name) + '"><button type="button" data-id="' + esc(it.id) + '">' + esc(it.name) + '</button><small>เต็ม ' + r2(it.full) + '</small>' + (D.W[it.id] ? '<small class="wait">ค้าง ' + D.W[it.id] + ' คน</small>' : '<small class="g-done">✓ ครบ</small>') + '</th>'; }).join('') + '</tr></thead><tbody>' +
     D.rows.map(function (x) {
       var c = x.c;
       return '<tr><td class="nm" title="' + esc(x.o.name) + '"><i>' + esc(x.o.no) + '</i> ' + esc(x.o.name) + '</td><td class="run"><b>' + (c.val == null ? '–' : c.val) + '</b>' + (c.wait ? '<br><span class="wait">ยังไม่ครบ · ค้าง ' + c.wait + '</span>' : '') + '</td><td>' + (c.f ? r2(c.got) + '<small>/' + r2(c.f) + '</small>' : '–') + '</td>' + (diff ? '<td class="off">' + (x.real == null ? '–' : x.real) + '</td>' : '') +
