@@ -140,6 +140,17 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(2
 .mrow.open .det{display:block} .mrow .det .r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)} .mrow .det .g{font-weight:500;color:var(--navy);margin-top:6px}
 .mrow .det .r span:last-child{white-space:nowrap} .mrow .det .miss{color:var(--abs)}
 
+/* 🗂 คะแนนสะสมของกลุ่ม */
+.gpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:10px 0 4px}
+.gpc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0} .gpc .t{font-weight:500;line-height:1.35} .gpc .t small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.gpr{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;padding:7px 0 5px;margin-top:6px;line-height:1.35} .gpr:hover{background:#f8fafc}
+.gpr .a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;color:var(--ink);font-size:14px} .gpr .a b{font-weight:600} .gpr .m{display:block;font-size:12.5px}
+.gphd{font-weight:500;color:var(--navy);font-size:14.5px;margin-top:12px} .gphd small{font-weight:400;color:var(--muted)}
+#mGrp{margin:0 0 10px} .sheet.gpt td{text-align:center;padding:7px 10px} .sheet.gpt td.nm{text-align:left} @media(max-width:600px){.sheet.gpt .nm{min-width:150px;max-width:165px}} .gpt td.run b{font-size:16px;color:var(--navy)} .gpt td.run small,.gpt td small{color:var(--muted);font-weight:400}
+.gpt .wait{color:#b45309;font-size:12.5px} .gpt .zero{color:var(--abs)} .gpt .cut{text-decoration:line-through;color:var(--muted)} .gpt .off{color:var(--muted)}
+.gpt thead th button{border:0;background:none;font:inherit;color:var(--primary);padding:0;line-height:1.3} .gpt thead th small{display:block;font-weight:400}
+.gpnote{font-size:13px;color:var(--muted);margin:8px 2px;line-height:1.6}
+
 /* สถิติ */
 .stat{padding:14px;margin:0 0 12px} .stat h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:6px;color:var(--navy);font-weight:500}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .sgrid div{background:var(--stripe);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;line-height:1.2}
@@ -681,6 +692,7 @@ table.ana td span{display:inline-block;border:1px solid var(--line);border-radiu
       <div class="hcard" id="hAllCard"><div class="hh"><span class="uico" style="--c:#f59e0b"><svg><use href="#u-clip"/></svg></span> งานและการสอบ · <span id="hRoom"></span> <small id="hExSum"></small> <button type="button" class="linkbtn" id="hSt2" style="margin-left:auto;padding:0">📐 โครงสร้างคะแนน</button></div>
         <div class="wkstat" id="wkStat"></div>
         <div class="mgchips" id="hRooms"></div>
+        <div id="hGrp"></div>
         <div id="hAll"></div></div>
     </section>
 
@@ -734,9 +746,10 @@ table.ana td span{display:inline-block;border:1px solid var(--line);border-radiu
 
     <!-- สรุปคะแนนรายคน -->
     <section id="tSum" class="hidden">
+      <div class="mgchips" id="mGrp"></div>
       <div class="sumtop" id="mHead"></div>
       <div class="tools"><button type="button" id="mSort"><svg class="ic"><use href="#i-sort"/></svg> <span>เลขที่</span></button><button type="button" id="mCopy"><svg class="ic"><use href="#i-copy"/></svg> คัดลอกตาราง</button></div>
-      <div class="tip"><svg class="ic"><use href="#i-tap"/></svg> แตะชื่อเพื่อดูรายการ · <span class="nw"><svg class="ic"><use href="#i-exam"/></svg> สอบ</span> <span class="nw"><svg class="ic"><use href="#i-pen"/></svg> แบบฝึก</span> <span class="nw"><svg class="ic"><use href="#i-cal"/></svg> เวลาเรียน</span></div>
+      <div class="tip" id="mTip"><svg class="ic"><use href="#i-tap"/></svg> แตะชื่อเพื่อดูรายการ · <span class="nw"><svg class="ic"><use href="#i-exam"/></svg> สอบ</span> <span class="nw"><svg class="ic"><use href="#i-pen"/></svg> แบบฝึก</span> <span class="nw"><svg class="ic"><use href="#i-cal"/></svg> เวลาเรียน</span></div>
       <div id="mList"></div>
     </section>
 
@@ -998,7 +1011,85 @@ function calcStu(id, items) {
 function loadSum() {
   call('adminSummary', [TOK, SUB.id, ROOM], function (r) { MS = r; ANY = anyMap(r); renderSum(); });
 }
+/* ---------- 🗂 คะแนนสะสมของกลุ่ม: สั่งกี่ชิ้น ลงคะแนนครบกี่ชิ้น เก็บแล้วกี่คะแนน ----------
+ * ใช้ดูความคืบหน้าเท่านั้น ไม่เปลี่ยนคะแนนจริง (คะแนนจริงคิดที่ wOf / scoreW_ ตามเงื่อนไขของกลุ่ม) */
+var MG = '';
+function gpList() {   // กลุ่มที่มีงาน · วิชาที่ยังไม่ตั้งกลุ่ม = แบบฝึกหัดของแต่ละช่วง
+  var vis = SUB.items.filter(function (it) { return !it.hide && it.full > 0; }), L;
+  if (!stLegacy(SUB)) L = SUB.groups.map(function (g) { return { g: g, items: vis.filter(function (it) { return it.grp === g.id; }) }; });
+  else L = PERIODS_TH.map(function (p) {
+    var its = vis.filter(function (it) { return it.ex && it.period === p; });
+    return { g: { id: '~' + p, name: 'แบบฝึกหัด ' + p, period: p, score: r2(its.reduce(function (a, it) { return a + (it.as != null ? it.as : it.full); }, 0)), how: 'sum', count: 'all', miss: 'zero' }, items: its };
+  });
+  return L.filter(function (x) { return x.items.length; });
+}
+/** งานที่ "สั่งแล้ว" ของห้อง — any = รายการที่มีคะแนนแล้วในห้องนั้น */
+function gpOn(it, any) { var h = HOME[it.id] || {}; return !!(it.pub || it.open || it.due || h.pub || h.open || h.due || any); }
+/** ยอดระหว่างทางของนักเรียน 1 คน: คิดเฉพาะชิ้นที่ลงคะแนน/สถานะแล้ว → { got, f, val, wait, cut } */
+function gpRun(g, items, mine) {
+  var L = [], wait = 0, cut = {};
+  items.forEach(function (it) {
+    var x = mine[it.id] || {}, st = String(x.st || ''), v = x.s !== '' && x.s != null && !isNaN(Number(x.s)) ? Number(x.s) : null;
+    if (st === 'ยกเว้น') return;
+    if (v == null) { if (st !== 'ไม่ส่ง' && st !== 'ขาดสอบ') { wait++; return; } if (g.miss === 'skip') return; v = 0; }
+    L.push({ id: it.id, v: v, f: it.full, p: v / it.full });
+  });
+  var k = +g.drop || 0;
+  if (k > 0 && L.length > k) { L.sort(function (a, b) { return a.p - b.p; }).slice(0, k).forEach(function (x) { cut[x.id] = 1; }); L = L.slice(k); }
+  var got = 0, f = 0, ps = 0, sc = +g.score || 0; L.forEach(function (x) { got += x.v; f += x.f; ps += x.p; });
+  return { got: got, f: f, val: !L.length ? null : rndG(g.how === 'avg' ? sc * ps / L.length : sc * got / f, g), wait: wait, cut: cut };
+}
+/** คะแนนของกลุ่มที่ใช้จริงใน ปพ.5 ตอนนี้ */
+function gpReal(g, items, mine) {
+  var W = wOf(SUB, mine, ANY), t = null;
+  items.forEach(function (it) { var v = itemVal(it, mine[it.id], W[it.id]); if (v != null) t = (t || 0) + v; });
+  return t == null ? null : rndG(t, g);
+}
+function gpSum(list, full) {   // list = งานที่สั่งแล้ว · full(it) = ลงคะแนนครบทั้งห้องหรือยัง
+  var d = list.filter(full), F = function (L) { return r2(L.reduce(function (a, it) { return a + it.full; }, 0)); };
+  return { n: list.length, d: d.length, wait: list.length - d.length, a: F(d), f: F(list) };
+}
+/** การ์ดในหน้า งานและการสอบ */
+function gpCards(rooms) {
+  var L = gpList(); if (!L.length) { $('hGrp').innerHTML = ''; return; }
+  $('hGrp').innerHTML = '<div class="gphd">🗂 คะแนนที่เก็บแล้ว <small>แตะห้องเพื่อดูคะแนนรายคน</small></div><div class="gpgrid">' + L.map(function (x) {
+    return '<div class="gpc"><div class="t">' + esc(x.g.name) + '<small>รวมเป็น ' + r2(+x.g.score || 0) + ' คะแนน · มี ' + x.items.length + ' ชิ้น</small></div>' + rooms.map(function (r) {
+      var c = {}; x.items.forEach(function (it) { c[it.id] = wkInfo(it, r); });
+      var q = gpSum(x.items.filter(function (it) { return gpOn(it, c[it.id].s); }), function (it) { return c[it.id].n && c[it.id].s >= c[it.id].n; });
+      return '<button type="button" class="gpr" data-gp="' + esc(x.g.id) + '" data-r="' + esc(r) + '"><span class="a"><span>' + esc(r) + '</span>' + (q.n ? '<span>เก็บแล้ว <b>' + q.a + '</b>/' + q.f + ' คะแนนดิบ</span>' : '<span style="color:var(--muted)">ยังไม่สั่งงาน</span>') + '</span>' +
+        (q.n ? '<span class="m ' + (q.wait ? 'g-chk' : 'g-done') + '">' + wkBar(q.d, q.n) + 'สั่ง ' + q.n + ' ชิ้น · ลงคะแนนครบ ' + q.d + (q.wait ? ' · ค้าง ' + q.wait : ' ✓') + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }).join('') + '</div>';
+  $('hGrp').querySelectorAll('[data-gp]').forEach(function (b) { b.onclick = function () { if (!confirmLeave()) return; ROOM = b.dataset.r; renderRooms(); MG = b.dataset.gp; showTab('sum'); load(); }; });
+}
+/** ตารางรายคนของกลุ่ม (หน้า สรุป) */
+function gpData() {
+  var x = gpList().filter(function (y) { return y.g.id === MG; })[0]; if (!x) return null;
+  var on = x.items.filter(function (it) { return gpOn(it, ANY[it.id]); }), st = students(), W = {};
+  on.forEach(function (it) { W[it.id] = st.filter(function (o) { var v = (MS[o.id] || {})[it.id] || {}; return (v.s === '' || v.s == null) && !/ไม่ส่ง|ขาดสอบ|ยกเว้น/.test(v.st || ''); }).length; });
+  var rows = st.map(function (o) { var m = MS[o.id] || {}; return { o: o, m: m, c: gpRun(x.g, on, m), real: gpReal(x.g, x.items, m) }; });
+  if (MSORT === 'score') rows.sort(function (a, b) { return (b.c.val == null ? -1 : b.c.val) - (a.c.val == null ? -1 : a.c.val) || a.o.no - b.o.no; });
+  return { g: x.g, on: on, off: x.items.length - on.length, W: W, rows: rows, q: gpSum(on, function (it) { return st.length && !W[it.id]; }) };
+}
+function renderGp(D) {
+  var g = D.g, q = D.q, sc = r2(+g.score || 0), vs = D.rows.filter(function (x) { return x.c.val != null; }), avg = vs.length ? r2(vs.reduce(function (a, x) { return a + x.c.val; }, 0) / vs.length) : '–', diff = D.rows.some(function (x) { return x.c.wait || Math.abs((x.c.val || 0) - (x.real || 0)) > 0.011; });
+  $('mHead').innerHTML = '<div><b>' + q.d + '/' + q.n + '</b><span>ลงคะแนนครบ (ชิ้น)</span></div><div><b>' + q.a + '/' + q.f + '</b><span>เก็บแล้ว (คะแนนดิบ)</span></div><div><b>' + avg + '</b><span>เฉลี่ย /' + sc + '</span></div>';
+  if (!D.rows.length || !D.on.length) { $('mList').innerHTML = '<div class="empty">' + (D.rows.length ? 'กลุ่มนี้ยังไม่ได้สั่งงาน' : 'ไม่มีรายชื่อนักเรียนห้องนี้') + '</div>'; return; }
+  $('mList').innerHTML = '<div class="shwrap"><table class="sheet gpt"><thead><tr><th class="nm">เลขที่ · ชื่อ</th><th>คิดเป็น<small>เต็ม ' + sc + '</small></th><th>รวมดิบ<small>เฉพาะที่ตรวจแล้ว</small></th>' + (diff ? '<th>ปพ.5 ตอนนี้<small>ตามเงื่อนไขกลุ่ม</small></th>' : '') + D.on.map(function (it) {
+      return '<th title="' + esc(it.name) + '"><button type="button" data-id="' + esc(it.id) + '">' + esc(shortName(it.name)) + '</button><small>เต็ม ' + r2(it.full) + '</small>' + (D.W[it.id] ? '<small class="wait">ค้าง ' + D.W[it.id] + ' คน</small>' : '<small class="g-done">✓ ครบ</small>') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    D.rows.map(function (x) {
+      var c = x.c;
+      return '<tr><td class="nm" title="' + esc(x.o.name) + '"><i>' + esc(x.o.no) + '</i> ' + esc(x.o.name) + '</td><td class="run"><b>' + (c.val == null ? '–' : c.val) + '</b>' + (c.wait ? '<br><span class="wait">ยังไม่ครบ · ค้าง ' + c.wait + '</span>' : '') + '</td><td>' + (c.f ? r2(c.got) + '<small>/' + r2(c.f) + '</small>' : '–') + '</td>' + (diff ? '<td class="off">' + (x.real == null ? '–' : x.real) + '</td>' : '') +
+        D.on.map(function (it) { var v = x.m[it.id] || {}, has = v.s !== '' && v.s != null; return '<td>' + (has && v.st !== 'ยกเว้น' ? '<span' + (c.cut[it.id] ? ' class="cut" title="ตัดชิ้นที่ได้น้อยสุด"' : '') + '>' + esc(v.s) + '</span>' : /ไม่ส่ง|ขาดสอบ/.test(v.st || '') ? '<span class="zero">' + esc(v.st) + '</span>' : v.st === 'ยกเว้น' ? '<small>ยกเว้น</small>' : '<span class="wait">ยังไม่ลง</span>') + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div><div class="gpnote">"คิดเป็น" คิดเฉพาะชิ้นที่ลงคะแนนแล้ว เพื่อดูความคืบหน้า' + (diff ? ' · "ปพ.5 ตอนนี้" คือคะแนนจริงตามเงื่อนไขของกลุ่ม ซึ่งอาจนับชิ้นที่ยังไม่สั่งหรือยังไม่ลงคะแนนเป็น 0' : ' · ทุกคนลงคะแนนครบแล้ว ตรงกับ ปพ.5') + (D.off ? ' · ยังไม่สั่งอีก ' + D.off + ' ชิ้น' : '') + ' · แตะชื่องานเพื่อไปลงคะแนน</div>';
+  $('mList').querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { goItem(b.dataset.id); }; });
+}
 function renderSum() {
+  var gl = gpList(), D = MG ? gpData() : null; if (!D) MG = '';
+  $('mGrp').innerHTML = gl.length ? '<button type="button" data-g="" class="' + (MG ? '' : 'on') + '">👤 คะแนนรวม</button>' + gl.map(function (x) { return '<button type="button" data-g="' + esc(x.g.id) + '" class="' + (MG === x.g.id ? 'on' : '') + '">🗂 ' + esc(x.g.name) + '</button>'; }).join('') : '';
+  $('mGrp').querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { MG = b.dataset.g; renderSum(); }; });
+  $('mTip').classList.toggle('hidden', !!D);
+  if (D) { renderGp(D); return; }
   var items = sumItems(), st = students().slice(), C = {};
   st.forEach(function (o) { C[o.id] = calcStu(o.id, items); });
   if (MSORT === 'score') st.sort(function (a, b) { return C[b.id].tot - C[a.id].tot || a.no - b.no; });
@@ -1024,9 +1115,11 @@ function renderSum() {
 }
 $('mSort').onclick = function () { MSORT = MSORT === 'no' ? 'score' : 'no'; $('mSort').querySelector('span').textContent = MSORT === 'no' ? 'เลขที่' : 'คะแนน'; renderSum(); };
 $('mCopy').onclick = function () {
-  var items = sumItems(), head = ['เลขที่', 'เลขประจำตัว', 'ชื่อ – สกุล'].concat(items.map(function (it) { return it.name; }), GROUPS, ['รวม']);
+  var D = MG ? gpData() : null, items = sumItems(), head = ['เลขที่', 'เลขประจำตัว', 'ชื่อ – สกุล'].concat(items.map(function (it) { return it.name; }), GROUPS, ['รวม']);
   var rows = [head.join('\t')];
-  students().forEach(function (o) {
+  if (D) rows = [['เลขที่', 'เลขประจำตัว', 'ชื่อ – สกุล'].concat(D.on.map(function (it) { return it.name; }), ['รวมดิบ', 'เต็มดิบ', 'คิดเป็น (เต็ม ' + r2(+D.g.score || 0) + ')', 'ค้าง (ชิ้น)']).join('\t')].concat(D.rows.map(function (x) {
+    return [x.o.no, x.o.id, x.o.name].concat(D.on.map(function (it) { var v = x.m[it.id] || {}; return v.s !== '' && v.s != null ? v.s : v.st || ''; }), [r2(x.c.got), r2(x.c.f), x.c.val == null ? '' : x.c.val, x.c.wait]).join('\t'); }));
+  else students().forEach(function (o) {
     var c = calcStu(o.id, items), mine = MS[o.id] || {};
     rows.push([o.no, o.id, o.name].concat(items.map(function (it) { var v = mine[it.id] || {}; return v.s !== '' && v.s != null ? v.s : (v.st === 'ไม่ส่ง' || v.st === 'ขาดสอบ' ? 0 : ''); }),
       GROUPS.map(function (k) { return r2(c.g[k].got); }), [r2(c.tot)]).join('\t'));
@@ -2487,6 +2580,7 @@ function renderHome() {
   $('wkStat').querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { WKF = WKF === b.dataset.g ? '' : b.dataset.g; renderHome(); }; });
   $('hRooms').innerHTML = rooms.length > 1 ? '<button type="button" data-r="all" class="' + (all ? 'on' : '') + '">ภาพรวมทุกห้อง</button>' + rooms.map(function (r) { return '<button type="button" data-r="' + esc(r) + '" class="' + (r === WKV ? 'on' : '') + '">' + esc(r) + '</button>'; }).join('') : '';
   $('hRooms').querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { WKV = b.dataset.r; lss('se.wkv', WKV); if (WKV !== 'all') { ROOM = WKV; renderRooms(); } renderHome(); }; });
+  gpCards(scope);
   var groups = [['📝 การสอบ', function (it) { return isExam(it); }], ['📒 แบบฝึกหัด', function (it) { return it.ex; }], ['🎯 งาน/กิจกรรม', function (it) { return !it.ex && !isExam(it); }]], out = '', shown = 0;
   var name = function (it, w) { return '<button type="button" class="wkn" data-id="' + esc(it.id) + '"' + (w ? ' data-w="' + w + '"' : '') + '><span class="e">' + hIcon(it) + '</span><span class="n"><b>' + esc(it.name) + '</b><small>' + wkSub(it) + (HOME[it.id] && HOME[it.id].due ? ' · ⏰ ' + esc(dueTxt(HOME[it.id].due)) : '') + '</small></span></button>'; };
   groups.forEach(function (g) {
@@ -5660,7 +5754,7 @@ function cmdSuggest(raw) {
     if (/(\d)\s*\/\s*(\d{1,2})/.test(nq)) cmdRooms(nq).slice(0, 3).forEach(function (x) { add('grid', '#3b82f6', 'ห้อง ' + esc(x.r), esc(x.s.code), goRoom(x, 'sheet')); add('check', '#22c55e', 'เช็กชื่อ ' + esc(x.r), esc(x.s.code), goRoom(x, 'att')); });
     else if (nq.length >= 2) curTermSubs().forEach(function (s) { s.rooms.forEach(function (r) { (s.students[r] || []).forEach(function (o) {
       if (L.length > 7 || seen[o.id + s.id]) return;
-      if (String(o.name).indexOf(nq) >= 0 || String(o.id) === nq) { seen[o.id + s.id] = 1; add('user', '#0ea5e9', esc(o.name), esc(r + ' เลขที่ ' + o.no + ' · ' + s.code), goRoom({ s: s, r: r }, 'sum', function () { MOPEN[o.id] = true; setTimeout(function () { var el = document.querySelector('.mrow[data-id="' + o.id + '"]'); if (el) { el.classList.add('open'); el.scrollIntoView({ block: 'center' }); } }, 600); })); }
+      if (String(o.name).indexOf(nq) >= 0 || String(o.id) === nq) { seen[o.id + s.id] = 1; add('user', '#0ea5e9', esc(o.name), esc(r + ' เลขที่ ' + o.no + ' · ' + s.code), goRoom({ s: s, r: r }, 'sum', function () { MG = ''; MOPEN[o.id] = true; setTimeout(function () { var el = document.querySelector('.mrow[data-id="' + o.id + '"]'); if (el) { el.classList.add('open'); el.scrollIntoView({ block: 'center' }); } }, 600); })); }
     }); }); });
     if (!L.length) L.push({ h: '<span class="em">ไม่พบ ลอง: เช็กชื่อ 5/2 · คะแนน แบบฝึก 3 5/2 · หา ชื่อนักเรียน · สื่อ เมทริกซ์</span>', run: null });
   }
