@@ -2957,6 +2957,7 @@ CORE.start = function (db) {
       if (waiting > 0 && (!doc.metadata.fromCache || doc.exists)) { if (!CORE._cfgDone) { CORE._cfgDone = 1; done(); } }
     }, fail); }, function () { return !!CORE._cfgDone; });
   });
+  CORE.ready.then(CORE.healSoon, function () {});
   return CORE.ready;
 };
 CORE.stop = function () { CORE.gen = (CORE.gen || 0) + 1; CORE.listeners.forEach(function (u) { try { u(); } catch (e) {} }); CORE.listeners = []; CORE.ready = null; FSD_ = {}; CORE._cfgDone = 0; CORE.base = {}; CORE.srvSeen = {}; };
@@ -2987,7 +2988,7 @@ CORE.merge = function (name, base, mine, srv) {
 };
 /** สถานะสำหรับป้ายบนแถบหัว: pend = ชุดบันทึกที่ยังไม่ถึงเซิร์ฟเวอร์ · cache = ยังใช้ข้อมูลในเครื่อง (ยังไม่ได้ข้อมูลล่าสุดครบ) */
 CORE.status = function () {
-  return { pend: CORE.inflight, cache: Object.keys(CORE.srvSeen).length < Object.keys(FS_COLL).length, online: typeof navigator === 'undefined' || navigator.onLine !== false };
+  return { pend: CORE.inflight + (Object.keys(CORE.viewBad).length ? 1 : 0), cache: Object.keys(CORE.srvSeen).length < Object.keys(FS_COLL).length, online: typeof navigator === 'undefined' || navigator.onLine !== false };
 };
 CORE.commit = function () {
   var p = CORE._commit();
@@ -2995,11 +2996,60 @@ CORE.commit = function () {
   return p;
 };
 CORE._idle = Promise.resolve(0);
+/* หน้านักเรียน (v) คำนวณจากข้อมูล ณ ขณะนั้น ห้ามค้างในคิวออฟไลน์: 25 ธ.ค. 2569 เครื่องที่พักไว้ส่งหน้าเก่าช้าไป 14 ชม. ทับหน้าใหม่ งานหายทั้ง ม.6
+ * → ส่งด้วย transaction (ไม่เข้าคิวในเครื่อง) · ส่งไม่ได้หรือเก่าเกิน 1 นาที = ทิ้ง แล้วคำนวณใหม่จากข้อมูลล่าสุดเมื่อออนไลน์ */
+CORE.viewBad = {}; CORE.viewWait = 3000;
+CORE.viewLater = function (docs) {
+  docs.forEach(function (d) { CORE.viewBad[d.id] = 1; delete CORE.viewHash[d.id]; });
+  if (!Object.keys(CORE.viewBad).length || CORE._vt) return;
+  var gen = CORE.gen;
+  CORE._vt = setTimeout(function () {
+    CORE._vt = null; if (CORE.gen !== gen) { CORE.viewBad = {}; return; }
+    var ids = Object.keys(CORE.viewBad); if (!ids.length) return;
+    CORE.viewWait = Math.min(CORE.viewWait * 2, 60000);
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { CORE.viewLater([]); return; }
+    CORE.db.collection('cfg').doc('main').get({ source: 'server' }).then(function () {   // ติดต่อเซิร์ฟเวอร์ได้จริงก่อน
+      CORE.viewBad = {}; ids.forEach(function (id) { delete CORE.viewHash[id]; });
+      MEMO_ = {}; FS_TC_ = {}; FS_CFG_ = null; fsViews_(ids); return CORE.commit();
+    }).catch(function (e) { console.warn('สร้างหน้านักเรียนใหม่ไม่สำเร็จ', e); CORE.viewLater(ids.map(function (id) { return { id: id }; })); });
+  }, CORE.viewWait);
+};
+CORE.putViews = function (docs) {
+  if (!docs.length) return Promise.resolve(0);
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { CORE.viewLater(docs); return Promise.resolve(0); }
+  var jobs = [];
+  for (var i = 0; i < docs.length; i += 450) (function (part) {
+    jobs.push(CORE.db.runTransaction(function (t) {
+      if (part.some(function (d) { return Date.now() - d.data.at > 60000; })) return Promise.reject(new Error('หน้านักเรียนที่คำนวณไว้เก่าเกินไป'));
+      part.forEach(function (d) { t.set(CORE.db.collection('v').doc(d.id), d.data); });
+      return Promise.resolve();
+    }).then(function () { CORE.viewWait = 3000; }, function (e) { console.warn('ส่งหน้านักเรียนไม่สำเร็จ จะลองใหม่', e); CORE.viewLater(part); }));
+  })(docs.slice(i, i + 450));
+  return Promise.all(jobs);
+};
+/** เทียบหน้านักเรียนบนเซิร์ฟเวอร์กับข้อมูลจริง แล้วเขียนใหม่เฉพาะหน้าที่ไม่ตรง (หน้าครูเรียกเองไม่เกินทุก 3 ชม. ต่อเครื่อง) */
+CORE.healViews = function () {
+  return CORE.db.collection('v').get({ source: 'server' }).then(function (q) {
+    if (CORE.status().cache) return 0;
+    q.forEach(function (d) { CORE.viewHash[d.id] = d.data().j; });
+    MEMO_ = {}; FS_TC_ = {}; FS_CFG_ = null; fsViews_('all');
+    var n = CORE.pending.filter(function (d) { return d.c === 'v'; }).length; if (n) console.warn('แก้หน้านักเรียนที่ไม่ตรงข้อมูลจริง ' + n + ' หน้า');
+    return CORE.commit().then(function () { return n; });
+  });
+};
+CORE.healSoon = function () {
+  if (typeof localStorage === 'undefined') return; var gen = CORE.gen;
+  setTimeout(function () {
+    try { if (CORE.gen !== gen || CORE.status().cache || !CORE.status().online || Date.now() - (+localStorage.getItem('se_heal') || 0) < 108e5) return; } catch (e) { return; }
+    CORE.healViews().then(function () { try { localStorage.setItem('se_heal', String(Date.now())); } catch (e) {} }).catch(function (e) { console.warn(e); });
+  }, 6000);
+};
 CORE._commit = function () {
   var docs = CORE.pending; CORE.pending = [];
   if (!docs.length) return CORE._idle;
   var db = CORE.db, rowDocs = [], other = [], seen = {};
   for (var i = docs.length - 1; i >= 0; i--) { var d = docs[i], id = d.c + '/' + d.id; if (seen[id]) continue; seen[id] = 1; (!d.data && COLL_NAME[d.c] ? rowDocs : other).unshift(d); }
+  var isV = function (d) { return d.c === 'v'; }, notV = function (d) { return d.c !== 'v'; };
   var batchAll = function (list) {
     var jobs = [];
     for (var i = 0; i < list.length; i += 450) {
@@ -3014,7 +3064,7 @@ CORE._commit = function () {
     return Promise.all(jobs);
   };
   /* ออฟไลน์ / งานใหญ่: เขียนแบบเดิม (Firestore เก็บคิวไว้ส่งเมื่อออนไลน์) */
-  if (!rowDocs.length || rowDocs.length > 400 || (typeof navigator !== 'undefined' && navigator.onLine === false)) return batchAll(rowDocs.concat(other)).then(function () { return docs.length; });
+  if (!rowDocs.length || rowDocs.length > 400 || (typeof navigator !== 'undefined' && navigator.onLine === false)) return batchAll(rowDocs.concat(other.filter(notV))).then(function () { return CORE.putViews(other.filter(isV)); }).then(function () { return docs.length; });
   /* ออนไลน์: อ่านของบนเซิร์ฟเวอร์ใหม่แล้วรวมกับที่แก้ในเครื่อง (กันข้อมูลจากเครื่องอื่น/นักเรียนส่งงาน ถูกทับหาย) */
   var merged = [];
   return db.runTransaction(function (t) {
@@ -3036,9 +3086,10 @@ CORE._commit = function () {
       var ids = {}; nv.forEach(function (d) { ids[d.c + '/' + d.id] = 1; });
       other = other.filter(function (d) { return !ids[d.c + '/' + d.id]; }).concat(nv);
     }
-    return other.length ? batchAll(other) : null;
+    var vs = other.filter(isV), ot = other.filter(notV);
+    return Promise.resolve(ot.length ? batchAll(ot) : null).then(function () { return CORE.putViews(vs); });
   }, function (e) {
-    if (e && /unavailable|deadline-exceeded/.test(e.code || '')) return batchAll(rowDocs.concat(other));   // เน็ตหลุดกลางทาง → เขียนแบบเดิม (เข้าคิวออฟไลน์)
+    if (e && /unavailable|deadline-exceeded/.test(e.code || '')) { CORE.viewLater(other.filter(isV)); return batchAll(rowDocs.concat(other.filter(notV))); }   // เน็ตหลุดกลางทาง → เขียนแบบเดิม (เข้าคิวออฟไลน์) · หน้านักเรียนสร้างใหม่เมื่อออนไลน์
     throw e;
   }).then(function () { return docs.length; });
 };

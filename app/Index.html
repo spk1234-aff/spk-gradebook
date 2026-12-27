@@ -1010,6 +1010,20 @@ if (window.SE_FB) {   // เปิดหน้าใหม่ (รีเฟร�
   }).withFailureHandler(function () {}).stuResume();
 }
 
+/* กลับมาที่แอป (เช่น แตะแจ้งเตือนงานใหม่ แอปค้างอยู่): อ่านข้อมูลล่าสุดเอง ไม่ต้องกดรีเฟรช · ไม่ทำขณะเลือกไฟล์/กำลังส่งงาน */
+(function () {
+  var last = Date.now(), busy = false, idle = function () { return D && VIEW !== 'login' && !PICK.length && $('loading').classList.contains('hidden'); };
+  function pull() {
+    if (!window.SE_FB || document.hidden || busy || !idle() || Date.now() - last < 15000) return;
+    busy = true; last = Date.now();
+    google.script.run.withSuccessHandler(function (r) {
+      busy = false; if (!r || !r.ok || !idle() || r.data.id !== D.id || JSON.stringify(r.data) === JSON.stringify(D)) return;
+      var st = curView(), y = window.scrollY; D = r.data; restoreView(st); window.scrollTo(0, y);
+    }).withFailureHandler(function () { busy = false; }).stuResume();
+  }
+  document.addEventListener('visibilitychange', pull); window.addEventListener('focus', pull); window.addEventListener('pageshow', pull);
+})();
+
 /* ---------- ตัดคำภาษาไทยไม่ให้ขาดกลางคำ: ให้ขึ้นบรรทัดใหม่ได้เฉพาะตรงช่องว่าง ---------- */
 (function () {
   var TH = /[ก-๛]/, SKIP = { SCRIPT: 1, STYLE: 1, OPTION: 1, SELECT: 1, TEXTAREA: 1, INPUT: 1, TITLE: 1 };
