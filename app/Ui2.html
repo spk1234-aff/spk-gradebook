@@ -92,6 +92,8 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   function go(t) { if (!confirmLeave()) return false; if (t === 'mg') MGV = 'menu'; showTab(t); load(); return true; }
   function pick(s) { if (s !== SUB) selSub(s); }
 
+  spkAuto = function () {};   // ช่วงทดสอบ: เปิดหน้านี้แล้วไม่ดึง SPK Pro เอง (หน้าเดิม งาน 18:00 น. และปุ่มดึงยังทำงานตามปกติ) · ลบบรรทัดนี้เมื่อสลับมาใช้จริง
+
   /* ----- เมนู ----- */
   var side = el('nav', 'u2side'), bot = el('nav', 'u2nav');
   side.setAttribute('aria-label', 'เมนูหลัก'); bot.setAttribute('aria-label', 'เมนูหลัก');
