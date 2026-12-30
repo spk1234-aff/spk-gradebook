@@ -3168,9 +3168,12 @@ CORE.spkRun = function (fn, args, au, dry) {
     try { r = CORE.tx(fn, args, dry); } catch (e) { if (!e || !e.spkWait) throw e; need = e.spkWait; } finally { SPK_ = null; }
     if (!need) return r;
     if (++n > 60) throw new Error('อ่าน SPK Pro ไม่สำเร็จ');
+    if (CORE.onSpk) CORE.onSpk(n);
     return Promise.all(need.map(function (q) {
-      return fetch(q.url, { method: String(q.method || 'get').toUpperCase(), headers: Object.assign({}, q.headers, q.contentType ? { 'Content-Type': q.contentType } : {}), body: q.payload })
-        .then(function (x) { return x.text().then(function (t) { cache[q.k] = { c: x.status, t: t }; }); });
+      var ac = typeof AbortController === 'undefined' ? null : new AbortController(), tm = ac && setTimeout(function () { ac.abort(); }, 25000), end = function () { clearTimeout(tm); };
+      return fetch(q.url, { signal: ac ? ac.signal : undefined, method: String(q.method || 'get').toUpperCase(), headers: Object.assign({}, q.headers, q.contentType ? { 'Content-Type': q.contentType } : {}), body: q.payload })
+        .then(function (x) { return x.text().then(function (t) { cache[q.k] = { c: x.status, t: t }; }); })
+        .then(end, function (e) { end(); throw new Error(e && e.name === 'AbortError' ? 'SPK Pro ไม่ตอบกลับภายใน 25 วินาที (รอบที่ ' + n + ')' : 'อ่าน SPK Pro ไม่ได้: ' + (e && e.message || e)); });
     })).then(go);
   };
   return Promise.resolve().then(go);

@@ -1293,7 +1293,11 @@ function spkPreview() {
       box('คะแนน', G.sc, N['คะแนน'] || 0) + box('การเข้าเรียน', G.att, N['เช็กชื่อ'] || 0) + box('รายชื่อนักเรียน', G.stu, N['นักเรียน'] || 0) + (G.etc.length ? box('อื่น ๆ', G.etc, G.etc.length) : '') +
       '<details class="p5ck"><summary>ผลรายห้อง</summary><ul>' + p.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
     p5Modal('ดูก่อนดึงจาก SPK Pro', b, function () { if (any) spkPull(true, true); }, any ? 'ดึงจริง' : 'ปิด');
-  }).catch(function (e) { busy(false); alert('ดูตัวอย่างไม่สำเร็จ (ข้อมูลไม่เปลี่ยน): ' + (e && e.message || e)); });
+  }).catch(function (e) {
+    busy(false); var b = document.createElement('div');
+    b.innerHTML = '<div class="p5ck bad"><b>ดูตัวอย่างไม่สำเร็จ</b><small>' + esc(e && e.message || String(e)) + '</small></div><div class="pnote">ข้อมูลในแอปไม่เปลี่ยน</div>';
+    p5Modal('ดูก่อนดึงจาก SPK Pro', b, function () {}, 'ปิด');
+  });
 }
 function spkPull(keep, full) {
   call('adminSyncSpk', [TOK, null, keep, !!full], function (r) {
