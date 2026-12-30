@@ -45,8 +45,9 @@
   function coreCode() {
     var cached = null; try { cached = localStorage.getItem(KC); } catch (e) {}
     var fresh = asset('getCore', []).then(function (txt) { try { localStorage.setItem(KC, txt); } catch (e) {} return txt; });
-    if (cached) { fresh.catch(function () {}); return Promise.resolve(cached); }
-    return fresh;
+    if (!cached) return fresh;
+    /* ใช้รุ่นล่าสุดก่อน (หน้าจอใหม่กับโค้ดระบบเก่าทำงานไม่ตรงกัน) · เน็ตช้าเกิน 4 วินาทีหรือออฟไลน์ → ใช้รุ่นที่เก็บไว้ในเครื่อง */
+    return Promise.race([fresh, new Promise(function (ok) { setTimeout(function () { ok(cached); }, 4000); })]).catch(function () { return cached; });
   }
   function core() {
     if (coreP) return coreP;
