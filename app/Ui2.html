@@ -1,4 +1,4 @@
-<!-- ================= หน้าใหม่ (ธ.ค. 2569) · เมนู 6 หมวดแบบ SPK Pro · วางทับหน้าเดิมเฉพาะเมื่อเปิดผ่าน admin-new.html
+<!-- ================= หน้าใหม่ (ธ.ค. 2569) · เมนู 6 หมวดแบบ SPK Pro · วางทับหน้าเดิมเมื่อตั้ง SE_UI2 (admin.html) · หน้าเดิมอยู่ที่ admin-old.html
      แก้เฉพาะการจัดหน้าและทางเข้าเมนู · ไม่มีการคิดคะแนนหรือบันทึกคะแนนในไฟล์นี้ ================= -->
 <style>
 body.u2{--top-h:64px!important}
@@ -82,7 +82,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
 <script>
 (function () {
   if (!window.SE_UI2) return;
-  var B = document.body, OLD = 'admin.html';
+  var B = document.body, OLD = 'admin-old.html';
   var NAV = [['home', '🏠', 'วันนี้'], ['att', '✅', 'เช็กชื่อ'], ['work', '📝', 'งานและคะแนน'], ['pp5', '📄', 'ปพ.5 และ SGS'], ['med', '📚', 'คลังสื่อ'], ['mg', '⚙️', 'ตั้งค่า']];
   var NAVM = [['home', '🏠', 'วันนี้'], ['att', '✅', 'เช็กชื่อ'], ['work', '📝', 'งาน'], ['pp5', '📄', 'ปพ.5'], ['mg', '☰', 'เมนู']];
   var OF = { home: 'home', att: 'att', work: 'work', score: 'work', sheet: 'work', sum: 'work', pp5: 'pp5', med: 'med', mg: 'mg', st: 'mg' };
@@ -92,13 +92,11 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   function go(t) { if (!confirmLeave()) return false; if (t === 'mg') MGV = 'menu'; showTab(t); load(); return true; }
   function pick(s) { if (s !== SUB) selSub(s); }
 
-  spkAuto = function () {};   // ช่วงทดสอบ: เปิดหน้านี้แล้วไม่ดึง SPK Pro เอง (หน้าเดิม งาน 18:00 น. และปุ่มดึงยังทำงานตามปกติ) · ลบบรรทัดนี้เมื่อสลับมาใช้จริง
-
   /* ----- เมนู ----- */
   var side = el('nav', 'u2side'), bot = el('nav', 'u2nav');
   side.setAttribute('aria-label', 'เมนูหลัก'); bot.setAttribute('aria-label', 'เมนูหลัก');
   side.innerHTML = '<div class="bn"><b>Sir\'Earth Class</b><small id="u2who"></small></div>' + NAV.map(function (n) { return '<button type="button" data-u2="' + n[0] + '"><i aria-hidden="true">' + n[1] + '</i><span>' + n[2] + '</span></button>'; }).join('') +
-    '<div class="ft">หน้าใหม่ (ทดสอบ) ใช้ข้อมูลจริง<br><a href="' + OLD + '" target="_self">เปิดหน้าเดิม</a></div>';
+    '<div class="ft"><a href="' + OLD + '" target="_self">เปิดหน้าเดิม</a></div>';
   bot.innerHTML = NAVM.map(function (n) { return '<button type="button" data-u2="' + n[0] + '"><i aria-hidden="true">' + n[1] + '</i><span>' + n[2] + '</span></button>'; }).join('');
   $('vMain').appendChild(side); $('vMain').appendChild(bot);
   [side, bot].forEach(function (n) { n.onclick = function (e) { var b = e.target.closest('[data-u2]'); if (b) go(b.dataset.u2); }; });
@@ -239,7 +237,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
       tile('st', '📐', 'โครงสร้างคะแนน', 'งาน การสอบ และสัดส่วน') + tile('info', '📘', 'ข้อมูลรายวิชา', 'หน่วยกิต วันเปิดเรียน') + tile('outs', '🎯', 'คำอธิบายและตัวชี้วัด', 'ใช้ใน ปพ.5') + tile('sub', '🗓️', 'รายวิชาและห้อง', 'เพิ่มหรือแก้วิชาที่สอน') + '</div></div>' +
       '<div class="u2sec"><h2>นักเรียน</h2><div class="u2tiles">' + tile('stu', '👥', 'รายชื่อนักเรียน', 'เพิ่ม แก้ไข ย้ายออก') + tile('pin', '🔐', 'ใบ PIN และบัญชี', 'พิมพ์ใบแจ้งรหัส') + tile('bell', '🔔', 'แจ้งเตือนนักเรียน', 'ประกาศ และกฎ') + '</div></div>' +
       '<div class="u2sec"><h2>ระบบ</h2><div class="u2tiles">' + tile('spk', '🔗', 'SPK Pro', 'ดึงข้อมูล เชื่อมบัญชี') + tile('bak', '☁️', 'สำรองและกู้คืน', 'สำรองทุกวัน 18:00 น.') + tile('term', '🔄', 'ภาคเรียนใหม่', 'คัดลอกวิชาเดิม') + tile('tpl', '📎', 'แบบฟอร์ม ปพ.5', 'ไฟล์ของโรงเรียน') +
-      tile('old', '↩️', 'เปิดหน้าเดิม', 'หน้านี้อยู่ระหว่างทดสอบ', 'mob') + tile('out', '🚪', 'ออกจากระบบ', 'เฉพาะเครื่องนี้') + '</div></div>';
+      tile('old', '↩️', 'เปิดหน้าเดิม', 'ใช้ข้อมูลชุดเดียวกัน', 'mob') + tile('out', '🚪', 'ออกจากระบบ', 'เฉพาะเครื่องนี้') + '</div></div>';
   }
   function mgDo(k) { var b = document.querySelector('#mgMenu [data-mg="' + k + '"]'); if (b) b.click(); }
   function needMg(f) { if (MG) f(); else callP('adminRoster', [TOK]).then(function (r) { MG = r || []; if (!MGT && MG.length) MGT = MG[0].term; f(); }).catch(function (e) { toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message); }); }
