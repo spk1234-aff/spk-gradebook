@@ -224,7 +224,7 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(2
 .p5spk{float:right;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--primary);font-weight:500} @media (max-width:600px){.p5spk{float:none;display:block;margin-top:6px}}
 .p5room .adv small{font-size:11.5px;color:var(--muted);flex:none} .p5room .adv small.sp{color:#0f766e}
 .p5room .rst .lk{cursor:pointer} .p5room .rst .lk:active{background:var(--primary-soft)}
-.p5room .bt{display:flex;gap:8px} .p5room .bt button{flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:9px;font:inherit;font-size:14px;color:var(--ink)} .p5room .bt .ok{background:var(--primary);color:#fff;border-color:var(--primary)}
+.p5room .bt{display:flex;flex-wrap:wrap;gap:8px} .p5room .bt button{flex:1 1 auto;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:9px;font:inherit;font-size:14px;color:var(--ink)} .p5room .bt .ok{background:var(--primary);color:#fff;border-color:var(--primary)}
 .pv{font-size:13.5px} .pv h4{margin:14px 0 6px;color:var(--navy);font-size:14.5px} .pv table{width:100%;border-collapse:collapse} .pv td,.pv th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} .pv th{color:var(--muted);font-weight:500;font-size:12.5px} .pv .num{text-align:right;white-space:nowrap} .pv .sum{font-weight:600;background:var(--stripe)}
 .p5back{border:0;background:none;color:var(--primary);font:inherit;font-weight:500;font-size:15px;padding:4px 0 12px} .p5c h3 .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;margin-right:4px} .p5c h3 em{font-style:normal;font-size:13px;font-weight:500;color:var(--muted);margin-left:6px} .p5c h3 em.ok{color:var(--ok)}
 .advr{display:flex;align-items:center;gap:8px;margin-top:6px} .advr span{width:64px;flex:none;font-weight:500} .advr input{flex:1}
@@ -525,6 +525,7 @@ table.ana td span{display:inline-block;border:1px solid var(--line);border-radiu
 .rmr button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:13px;min-width:44px}.rmr button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 /* ตรวจ ปพ.5 */
 .p5ck{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;background:#fff}.p5ck.bad{border-color:#fca5a5;background:#fef2f2}.p5ck.wn{border-color:#fcd34d;background:#fffbeb}
+.p5gp label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px}.p5gp label input{width:20px;height:20px;flex:none}.p5gp .tx{width:100%;margin:6px 0 4px;box-sizing:border-box}.p5gp small{display:block;line-height:1.6}
 .p5ck b{display:block;font-size:15px}.p5ck ul{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6}.p5ck small{color:var(--muted)}.p5ck small.ok{color:#15803d}
 /* 📝 ตรวจข้อสอบ */
 .xwst{display:flex;gap:4px;flex-wrap:wrap}.xwst span{font-size:12.5px;padding:3px 9px;border-radius:999px;background:#eef2f7;color:var(--muted)}.xwst span.on{background:var(--primary);color:#fff}.xwst span.ok{background:#dcfce7;color:#166534}
@@ -2943,6 +2944,69 @@ function rndG(v, g) { var d = Math.pow(10, g && g.round != null ? +g.round : 2);
 function gradeOf(t) { var T = [[80, 4], [75, 3.5], [70, 3], [65, 2.5], [60, 2], [55, 1.5], [50, 1]]; for (var i = 0; i < T.length; i++) if (t >= T[i][0]) return T[i][1]; return 0; }
 function mondayOf(d) { var x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 
+/* ---------- เวลาเรียนใน ปพ.5: สาย = มาเรียน · ลา 2 = ขาด 1 · ร้อยละคิดจากเวลาเรียนทั้งภาค (หน่วยกิต × 40) · ไม่กระทบคะแนนการเข้าเรียนในแอป ---------- */
+function p5Hours(credit) { var c = Number(credit != null ? credit : (P5 || {}).credit); return c > 0 ? Math.round(c * 40) : 0; }
+function p5Time(sess, id, credit) {
+  var m = 0, tot = 0; (sess || []).forEach(function (s) { var k = s.n || 1; tot += k; if (s.absent.indexOf(id) >= 0) m += k; else if (s.leave.indexOf(id) >= 0) m += k / 2; });
+  var base = p5Hours(credit) || tot;
+  return { m: m, tot: tot, base: base, pct: tot && base ? Math.max(0, Math.round((base - m) / base * 1000) / 10) : null };
+}
+function p5Ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function p5DM(d) { var x = new Date(d + 'T00:00:00'); return x.getDate() + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][x.getMonth()]; }
+/** คาบที่ครูยืนยันแล้ว: { 'วันที่#คาบ': 0 (ไม่นับคาบนี้) | [ชื่อวันหยุด, 'เลขประจำตัวคนขาด', 'เลขประจำตัวคนลา'] } — เก็บกับรายวิชา ใช้เฉพาะ ปพ.5 */
+function p5FillOf(room, pd) { try { return JSON.parse(((pd || P5 || {}).adv || {})['__fill:' + room] || '{}') || {}; } catch (e) { return {}; } }
+function p5Has(sess) { var h = {}; (sess || []).forEach(function (s) { for (var k = 0; k < (s.n || 1); k++) h[s.date + '#' + (s.p + k)] = 1; }); return h; }
+/** เวลาเรียนที่ใช้ใน ปพ.5 = คาบที่เช็กชื่อจริง + คาบที่ครูยืนยันให้เติม (คาบที่เช็กจริงมาก่อนเสมอ) */
+function p5Sess(room, sess, pd) {
+  var F = p5FillOf(room, pd), h = p5Has(sess), ids = function (x) { return String(x || '').split(' ').filter(String); };
+  return (sess || []).concat(Object.keys(F).filter(function (k) { return F[k] && !h[k]; }).map(function (k) { var a = k.split('#'); return { date: a[0], p: +a[1], n: 1, absent: ids(F[k][1]), late: [], leave: ids(F[k][2]), fill: true, hol: F[k][0] || '' }; }));
+}
+/** คาบตามตารางสอนตั้งแต่เปิดภาคเรียนถึงเมื่อวาน ที่ยังไม่มีการเช็กชื่อ */
+function p5Gaps(sub, room, sess) {
+  var L = [], start = (P5 || {}).start, slots = (sub.slots || {})[room] || []; if (!start || !slots.length) return L;
+  var h = p5Has(sess), d = new Date(start + 'T00:00:00'), today = p5Ymd(new Date()), end = new Date(mondayOf(start).getTime() + 140 * 864e5);
+  for (; p5Ymd(d) < today && d < end; d.setDate(d.getDate() + 1)) slots.forEach(function (x) {
+    if (+x[0] !== (d.getDay() + 6) % 7) return;
+    for (var k = 0; k < (+x[2] || 1); k++) { var key = p5Ymd(d) + '#' + (+x[1] + k); if (!h[key]) L.push(key); }
+  });
+  return L;
+}
+/** ครูตรวจแล้วยืนยันคาบที่ไม่ได้เช็กชื่อ/วันหยุด → ลงมาเรียน ยกเว้นคนที่ SPK Pro บันทึกว่าขาดหรือลาทั้งวัน */
+function p5GapOpen(room) {
+  var sub = SUB; busy(true);
+  callP('adminSessions', [TOK, sub.id, room]).then(function (sess) {
+    var keys = p5Gaps(sub, room, sess || []), F = p5FillOf(room), dates = keys.map(function (k) { return k.split('#')[0]; }).filter(function (x, i, A) { return A.indexOf(x) === i; });
+    if (!keys.length) { busy(false); toast('ทุกคาบตามตารางสอนมีการเช็กชื่อแล้ว ✓'); return; }
+    return callP('adminSpkDays', [TOK, room, dates]).then(function (r) { return r; }, function (e) { return { err: e.message || String(e), days: {}, hol: {} }; }).then(function (D) {
+      busy(false);
+      var st = {}; (sub.students[room] || []).forEach(function (o) { st[o.id] = o; });
+      var who = function (L) { return (L || []).filter(function (id) { return st[id]; }); }, nm = function (L) { return L.map(function (id) { return st[id].no + '. ' + st[id].name; }).join(', '); };
+      var b = document.createElement('div');
+      b.innerHTML = '<div class="pnote">คาบเหล่านี้อยู่ในตารางสอน แต่ยังไม่มีการเช็กชื่อ · คาบที่ติ๊กไว้จะลงใน ปพ.5 ว่า <b>มาเรียน</b> ทุกคน ยกเว้นคนที่ SPK Pro บันทึกว่าขาดหรือลาทั้งวัน · เอาติ๊กออก ถ้าไม่ต้องการนับคาบนั้น<br>ใช้เฉพาะ ปพ.5 ไม่เปลี่ยนการเช็กชื่อและคะแนนในแอป</div>' +
+        (D.err ? '<div class="p5ck bad"><b>อ่านข้อมูลขาด/ลาทั้งวันจาก SPK Pro ไม่ได้</b><small>' + esc(D.err) + ' · ตอนนี้ยืนยันได้เฉพาะวันหยุด (พิมพ์ชื่อวันหยุดในช่อง)</small></div>' : '') +
+        keys.map(function (k) {
+          var a = k.split('#'), d = (D.days || {})[a[0]] || {}, old = F[k], hol = old ? old[0] : (D.hol || {})[a[0]] || '', ab = who(d.abs), lv = who(d.leave);
+          var on = old === 0 ? false : old ? true : !D.err || !!hol;
+          return '<div class="p5ck p5gp" data-k="' + k + '" data-a="' + ab.join(' ') + '" data-l="' + lv.join(' ') + '"><label><input type="checkbox"' + (on ? ' checked' : '') + '> <span>' + esc(thaiDate(a[0])) + ' · คาบ ' + a[1] + '</span></label>' +
+            '<input class="tx" type="text" placeholder="ชื่อวันหยุด (ถ้าเป็นวันหยุด)" value="' + esc(hol) + '">' +
+            '<small>' + (ab.length ? 'ขาดทั้งวัน: ' + esc(nm(ab)) + '<br>' : '') + (lv.length ? 'ลาทั้งวัน: ' + esc(nm(lv)) : '') + (!ab.length && !lv.length && !D.err ? 'ไม่มีคนขาดหรือลาทั้งวัน' : '') + '</small></div>';
+        }).join('');
+      p5Modal('คาบที่ยังไม่มีการเช็กชื่อ · ' + room, b, function () {
+        var N = p5FillOf(room), bad = '';
+        [].forEach.call(b.querySelectorAll('.p5gp'), function (el) {
+          var k = el.dataset.k, hol = el.querySelector('.tx').value.replace(/\s+/g, ' ').trim().slice(0, 60), on = el.querySelector('[type=checkbox]').checked;
+          if (on && D.err && !hol && !N[k]) { bad = thaiDate(k.split('#')[0]); return; }
+          /* วันหยุด = ทุกคนมาเรียน · ถ้าอ่าน SPK Pro ไม่ได้ คงรายชื่อที่เคยยืนยันไว้ */
+          N[k] = !on ? 0 : hol ? [hol, '', ''] : D.err ? N[k] : ['', el.dataset.a, el.dataset.l];
+        });
+        if (bad) { alert('ยังยืนยันคาบวันที่ ' + bad + ' ไม่ได้ เพราะยังไม่ทราบว่ามีใครขาดหรือลาทั้งวัน\nใส่ชื่อวันหยุด เอาติ๊กออก หรือลองใหม่ภายหลัง'); return false; }
+        var a = {}; a['__fill:' + room] = JSON.stringify(N);
+        return p5Put({ adv: a }).then(function () { toast('ยืนยันคาบเรียนของ ' + room + ' แล้ว ✓'); });
+      }, 'ยืนยัน');
+    });
+  }).catch(function (e) { busy(false); alert('โหลดข้อมูลไม่สำเร็จ: ' + (e && e.message || e)); });
+}
+
 /** สร้างไฟล์ ปพ.5 ของ 1 ห้อง → ArrayBuffer/Blob */
 function pp5Room(tpl, sub, room, opt, sum, sess, pd) {
   pd = pd || { desc: '', outs: [], map: {}, attr: {} };
@@ -2993,7 +3057,7 @@ function pp5Room(tpl, sub, room, opt, sum, sess, pd) {
           });
           /* ทำคะแนน + ระดับผลการเรียน */
           var A = S['ประเมินการอ่านคุณ'], lvOf = {};
-          var aStat = {}; st.forEach(function (o) { var m = 0, tot = 0; sess.forEach(function (s) { var k = s.n || 1; tot += k; if (s.absent.indexOf(o.id) >= 0 || s.late.indexOf(o.id) >= 0) m += k; else if (s.leave.indexOf(o.id) >= 0) m += k / 2; }); aStat[o.id] = tot ? Math.round((tot - m) / tot * 1000) / 10 : null; });
+          var aStat = {}, noSc = {}; st.forEach(function (o) { aStat[o.id] = p5Time(sess, o.id, opt.credit).pct; });
           var missing = 0, AU = pp5Auto(sub, st, sum, sess, pd.attr);
           st.forEach(function (o, i) {
             var r = i + 5, rec = sum[o.id] || {}, tot = 0, W = wOf(sub, rec, A5);
@@ -3002,7 +3066,7 @@ function pp5Room(tpl, sub, room, opt, sum, sess, pd) {
                 var vs = c.items.map(function (it) { return itemVal(it, rec[it.id], W[it.id]); }), has = vs.some(function (v) { return v != null; });
                 if (vs.some(function (v) { return v == null; })) missing++;
                 var v = has ? (c.grp ? rndG(vs.reduce(function (a, x) { return a + (x || 0); }, 0), c.grp) : r2(vs.reduce(function (a, x) { return a + (x || 0); }, 0))) : null;
-                K.set(c.col + r, v); tot += v || 0;
+                K.set(c.col + r, v); tot += v || 0; if (v == null) (noSc[c.col] = noSc[c.col] || { t: p + ' ' + c.label, L: [] }).L.push(o.no);
               });
             });
             var pct = aStat[o.id], rmv = RM[o.id];
@@ -3013,6 +3077,7 @@ function pp5Room(tpl, sub, room, opt, sum, sess, pd) {
             PP5_ACOLS.forEach(function (cc, j) { A.set(cc + r, ev[j]); });
           });
           K.clearRows(n + 5, 54, 1, 37); A.clearRows(n + 5, 54, 1, 23);
+          Object.keys(noSc).forEach(function (k) { if (noSc[k].L.length < n) warn.push('[5] ไม่มีคะแนน ' + noSc[k].t + ': เลขที่ ' + noSc[k].L.join(', ')); });
           if (missing) warn.push('[5] มีคะแนนที่ยังว่าง ' + missing + ' ช่อง (ยังไม่ได้ลงคะแนน)');
           if (unm) warn.push('[2] มี ' + unm + ' รายการที่ยังไม่ได้ระบุว่าวัดตัวชี้วัดข้อไหน (ช่องนั้นใส่ชื่องานแทน)');
           /* เช็คเวลา */
@@ -3029,19 +3094,28 @@ function pp5Room(tpl, sub, room, opt, sum, sess, pd) {
               if (!slot) V.set(colName(4 + wk * 4) + '2', TH_MON[d.getMonth()]);
               V.set(col + '3', d.getDate()); V.set(col + '4', hour);
               st.forEach(function (o, i) {
-                var v = s.absent.indexOf(o.id) >= 0 || s.late.indexOf(o.id) >= 0 ? 0 : s.leave.indexOf(o.id) >= 0 ? 'ล' : 1;
+                var v = s.absent.indexOf(o.id) >= 0 ? ((((opt.skip || {})[s.date] || {})[s.p + k] || []).indexOf(String(o.id)) >= 0 ? 'น' : 0) : s.leave.indexOf(o.id) >= 0 ? 'ล' : 1;
                 V.set(col + (i + 5), v);
               });
             }
           });
-          V.set('CF3', hour || null);
-          st.forEach(function (o, i) { var q = 'D' + (i + 5) + ':CE' + (i + 5); V.set('CF' + (i + 5), { f: 'SUM(' + q + ')+SUMPRODUCT(--(' + q + '="ล"))/2' }); });   // SUM ไม่นับตัวอักษร "ล" → บวกให้คาบละครึ่ง (ลา 2 = ขาด 1)
+          V.set('CF3', p5Hours(opt.credit) || hour || null);   // เวลาเรียนทั้งภาค (0.5 หน่วยกิต = 20) · CF4 ของแบบฟอร์มคิดร้อยละ 80 ให้เอง
+          var hd = {}, fl = []; sess.forEach(function (s) { if (!s.fill) return; if (s.hol) hd[s.date] = s.hol; else fl.push(p5DM(s.date) + ' คาบ ' + s.p); });
+          var hk = Object.keys(hd).sort();
+          V.set('CJ10', '(นักเรียนลา 2 ครั้ง = ขาด 1 ครั้ง สูตรในช่องรวมคำนวณให้แล้ว)');
+          V.set('CJ12', hk.length ? 'หมายเหตุ: ' + hk.map(function (d) { return p5DM(d) + ' ' + hd[d]; }).join(', ') + ' นับเวลาเรียนตามปกติ' : null);
+          if (fl.length) warn.push('[3] คาบที่เติมว่ามาเรียน เพราะไม่ได้เช็กชื่อ (ครูยืนยันแล้ว) ' + fl.length + ' คาบ: ' + fl.join(', '));
+          if (hk.length) warn.push('[3] วันหยุดที่นับเวลาเรียน (ครูยืนยันแล้ว): ' + hk.map(function (d) { return p5DM(d) + ' ' + hd[d]; }).join(', '));
+          if (opt.gaps) warn.push('[3] ยังมี ' + opt.gaps + ' คาบตามตารางสอนที่ไม่มีการเช็กชื่อ และยังไม่ได้ยืนยัน (ไม่ได้ลงในไฟล์)');
+          if (opt.skipErr) warn.push('[3] อ่านข้อมูลหนีเรียนจาก SPK Pro ไม่ได้ คนที่หนีเรียนจึงลงเป็น 0 แทน น');
+          if (!p5Hours(opt.credit)) warn.push('[3] ยังไม่ใส่หน่วยกิต จึงใช้จำนวนคาบที่สอนไปแล้วแทนเวลาเรียนทั้งภาค');
+          st.forEach(function (o, i) { var q = 'D' + (i + 5) + ':CE' + (i + 5); V.set('CF' + (i + 5), { f: 'SUM(' + q + ')+COUNTIF(' + q + ',"ล")/2' }); });   // SUM ไม่นับตัวอักษร "ล" → บวกให้คาบละครึ่ง (ลา 2 = ขาด 1)
           V.clearRows(n + 5, 51, 1, 86);
           if (over) warn.push('[3] เวลาเรียน ' + over + ' คาบ อยู่นอก 20 สัปดาห์หรือเกิน 4 คาบ/สัปดาห์ (ไม่ได้ลงตาราง) ตรวจ "วันเริ่มภาคเรียน"');
           var tmax = 0; Object.keys(P.plan).forEach(function (p) { P.plan[p].forEach(function (c) { tmax += +c.max || 0; }); });
           if (Math.abs(tmax - 100) > 0.01) warn.push('[4] ช่องคะแนนรวมทุกช่วงตอนนี้ = ' + r2(tmax) + (Object.keys(P.plan).every(function (p) { return P.plan[p].length; }) ? ' (ต้องเท่ากับ 100)' : ' (ยังเพิ่มงาน/สอบไม่ครบทุกช่วง · ครบภาคเรียนต้องเท่ากับ 100)'));
           if (!sess.length) warn.push('[3] ยังไม่มีข้อมูลเวลาเรียน (ดึงจาก SPK Pro หรือเช็กชื่อในแอป)');
-          if (CK.low.length) warn.push('[3] เวลาเรียนต่ำกว่า 80% แต่ยังไม่ได้ติ๊ก มส ' + CK.low.length + ' คน: เลขที่ ' + CK.low.join(', ') + ' (ปุ่ม ร / มส)');
+          if (CK.low.length) warn.push('[3] ขาดเกินร้อยละ 20 ของเวลาเรียนทั้งภาค แต่ยังไม่ได้ติ๊ก มส ' + CK.low.length + ' คน: เลขที่ ' + CK.low.join(', ') + ' (ปุ่ม ร / มส)');
           if (CK.ms.length || CK.r.length) warn.push('[5] ติ๊กแล้ว' + (CK.r.length ? ' ร ' + CK.r.length + ' คน (เลขที่ ' + CK.r.join(', ') + ')' : '') + (CK.ms.length ? ' มส ' + CK.ms.length + ' คน (เลขที่ ' + CK.ms.join(', ') + ')' : '') + ' — ใส่ในช่องระดับผลการเรียนแล้ว');
           if (CK.ed < n) warn.push('[6] ประเมินคุณลักษณะ/การอ่าน/สมรรถนะ: ใช้ค่าอัตโนมัติจากผลการเรียน ' + (n - CK.ed) + ' คน' + (CK.ed ? ' · ปรับเอง ' + CK.ed + ' คน' : '') + ' — ตรวจทานได้ที่ ⭐');
           names.forEach(function (n2) { S[n2].credit("พัฒนาระบบโดย นายศาสตราวุฒิ อาชนะชัย · Sir'Earth Class"); zip.file(map[n2], S[n2].xml()); });
@@ -3108,7 +3182,7 @@ function sgsOpen() {
   if (!P5 || P5SUB !== SUB.id) { p5Load(sgsOpen); return; }
   var sub = SUB, pd = P5, all = []; busy(true);
   sub.rooms.reduce(function (ch, room) {
-    return ch.then(function () { return Promise.all([callP('adminSummary', [TOK, sub.id, room]), callP('adminSessions', [TOK, sub.id, room])]); }).then(function (d) { all.push(sgsRoom(sub, room, d[0] || {}, d[1] || [], pd)); });
+    return ch.then(function () { return Promise.all([callP('adminSummary', [TOK, sub.id, room]), callP('adminSessions', [TOK, sub.id, room])]); }).then(function (d) { all.push(sgsRoom(sub, room, d[0] || {}, p5Sess(room, d[1], pd), pd)); });
   }, Promise.resolve()).then(function () {
     busy(false);
     var b = document.createElement('div'), gs = function (x) { return x.rm || String(x.grade); };
@@ -3153,7 +3227,7 @@ function p5Report(all, title, dry) {
   var bad = 0, rows = P5_CHK.map(function (t, i) {
     var per = all.map(function (f) { return f.warn.filter(function (x) { return cat(x) === i + 1; }); });
     var shared = per[0] ? per[0].filter(function (x) { return per.every(function (p) { return p.indexOf(x) >= 0; }); }) : [];
-    var serious = per.some(function (p) { return p.some(function (x) { return !/ใช้ค่าอัตโนมัติ|คะแนนที่ยังว่าง|ยังเพิ่มงาน\/สอบไม่ครบ|ติ๊กแล้ว/.test(x); }); });
+    var serious = per.some(function (p) { return p.some(function (x) { return !/ใช้ค่าอัตโนมัติ|คะแนนที่ยังว่าง|ไม่มีคะแนน |ครูยืนยันแล้ว|ยังเพิ่มงาน\/สอบไม่ครบ|ติ๊กแล้ว/.test(x); }); });
     var info = per.some(function (p) { return p.length; }); if (serious) bad++;
     return '<div class="p5ck ' + (serious ? 'bad' : info ? 'wn' : 'ok') + '"><b>' + (serious ? '❌' : info ? '⚠️' : '✅') + ' ' + (i + 1) + '. ' + t + '</b>' +
       (shared.length ? '<ul>' + shared.map(function (x) { return '<li>' + esc(txt(x)) + (rooms.length > 1 ? ' <small>(ทุกห้อง)</small>' : '') + '</li>'; }).join('') + '</ul>' : '') +
@@ -3205,8 +3279,7 @@ function pp5Auto(sub, st, sum, sess, attr) {
   st.forEach(function (o) {
     var rec = sum[o.id] || {}, tot = 0, late = 0, W = wOf(sub, rec, anyMap(sum));
     sub.items.forEach(function (it) { var v = itemVal(it, rec[it.id], W[it.id]); tot += v || 0; var x = rec[it.id]; if (x && /ไม่ส่ง|ส่งช้า/.test(x.st || '')) late++; });
-    var m = 0, all = 0; sess.forEach(function (s) { var k = s.n || 1; all += k; if (s.absent.indexOf(o.id) >= 0 || s.late.indexOf(o.id) >= 0) m += k; else if (s.leave.indexOf(o.id) >= 0) m += k / 2; });
-    var pct = all ? Math.round((all - m) / all * 1000) / 10 : null, g = gradeOf(r2(tot)), lv = g >= 3 ? 3 : g >= 2 ? 2 : 1;
+    var pct = p5Time(sess, o.id).pct, g = gradeOf(r2(tot)), lv = g >= 3 ? 3 : g >= 2 ? 2 : 1;
     var a = PP5_ACOLS.map(function () { return lv; }), dn = function (j) { a[j] = Math.max(1, Math.min(a[j], lv - 1)); }, why = [];
     if (late >= 3) { dn(7); dn(10); why.push('ไม่ส่ง/ส่งช้า ' + late + ' ครั้ง → มีวินัย มุ่งมั่นในการทำงาน ลดลง'); }   // คุณลักษณะข้อ 3, 6
     if (pct != null && pct < 80) { dn(7); dn(8); why.push('มาเรียน ' + pct + '% → มีวินัย ใฝ่เรียนรู้ ลดลง'); }          // ข้อ 3, 4
@@ -3267,10 +3340,11 @@ function pp5Fill() {
       '<div class="adv"><span>ครูที่ปรึกษา</span><input class="tx" type="text" data-adv="' + esc(r) + '" placeholder="กด 🔄 ดึงจาก SPK Pro หรือพิมพ์เอง" value="' + esc(av) + '">' +
       (av && SP[r] === av ? '<small class="sp">✓ SPK Pro</small>' : av && SP[r] ? '<small>แก้เอง</small>' : '') + '</div>' +
       '<div class="rst"><div class="sa lk" data-go="att" title="ไปหน้าเช็กชื่อ">เวลาเรียน<b>…</b></div><div class="sm lk" data-go="iss" title="ดูคะแนนที่ยังว่าง">คะแนน<b>…</b></div><div>คุณลักษณะ<b>' + (ed ? 'ปรับเอง ' + ed + ' คน' : 'อัตโนมัติ') + '</b></div></div>' +
-      '<div class="bt"><button type="button" data-rm="' + esc(r) + '">ร / มส' + (function () { var n = st.filter(function (o) { return p5Rm()[o.id]; }).length; return n ? ' (' + n + ')' : ''; })() + '</button><button type="button" data-attr="' + esc(r) + '">⭐ ประเมินคุณลักษณะ</button><button type="button" class="ok" data-dl="' + esc(r) + '">📄 ดาวน์โหลด</button></div></div>';
+      '<div class="bt"><button type="button" data-rm="' + esc(r) + '">ร / มส' + (function () { var n = st.filter(function (o) { return p5Rm()[o.id]; }).length; return n ? ' (' + n + ')' : ''; })() + '</button><button type="button" data-gap="' + esc(r) + '">คาบที่ไม่ได้เช็กชื่อ</button><button type="button" data-attr="' + esc(r) + '">⭐ ประเมินคุณลักษณะ</button><button type="button" class="ok" data-dl="' + esc(r) + '">📄 ดาวน์โหลด</button></div></div>';
   }).join('');
   $('p5rooms').querySelectorAll('[data-adv]').forEach(function (x) { x.onchange = function () { var a = {}; a[x.dataset.adv] = x.value.trim(); p5Put({ adv: a }).then(function () { toast('บันทึกครูที่ปรึกษาแล้ว ✓'); }); }; });
   $('p5rooms').querySelectorAll('[data-attr]').forEach(function (x) { x.onclick = function () { p5Attr(x.dataset.attr); }; });
+  $('p5rooms').querySelectorAll('[data-gap]').forEach(function (x) { x.onclick = function () { p5GapOpen(x.dataset.gap); }; });
   $('p5rooms').querySelectorAll('[data-rm]').forEach(function (x) { x.onclick = function () { p5RmOpen(x.dataset.rm); }; });
   $('p5rooms').querySelectorAll('[data-dl]').forEach(function (x) { x.onclick = function () { pp5Run([x.dataset.dl]); }; });
   $('p5rooms').querySelectorAll('[data-go]').forEach(function (x) { x.onclick = function () { var r = x.closest('.p5room').dataset.room; if (x.dataset.go === 'att') p5GoAtt(r); else { P5IR = r; p5Issues(); $('p5Iss').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; });
@@ -3287,14 +3361,13 @@ function pp5Fill() {
 /** สถิติรายห้อง: คาบที่เช็ก · ช่องคะแนนที่ว่าง · คนที่เวลาเรียนไม่ถึง 80% / ขาดสอบ */
 function p5RoomStat(sub, r) {
   var R = (P5R[sub.id] || {})[r]; if (!R || R.err) return null;
-  var st = sub.students[r] || [], its = sub.items.filter(function (it) { return !it.hide && !it.auto; }), A1 = anyMap(R.sum), hrs = 0, miss = {}, nmiss = 0, low = [], abs = [];
-  R.sess.forEach(function (x) { hrs += x.n || 1; });
+  var st = sub.students[r] || [], its = sub.items.filter(function (it) { return !it.hide && !it.auto; }), A1 = anyMap(R.sum), hrs = 0, miss = {}, nmiss = 0, low = [], abs = [], SS = p5Sess(r, R.sess);
+  SS.forEach(function (x) { hrs += x.n || 1; });
   st.forEach(function (o) {
-    var rec = R.sum[o.id] || {}, W = wOf(sub, rec, A1), m = 0;
+    var rec = R.sum[o.id] || {}, W = wOf(sub, rec, A1);
     its.forEach(function (it) { if (itemVal(it, rec[it.id], W[it.id]) == null) { miss[it.id] = (miss[it.id] || 0) + 1; nmiss++; }
       if ((it.cat === 'กลางภาค' || it.cat === 'ปลายภาค') && rec[it.id] && /ขาดสอบ/.test(rec[it.id].st || '')) abs.push(o); });
-    R.sess.forEach(function (x) { var k = x.n || 1; if (x.absent.indexOf(o.id) >= 0 || x.late.indexOf(o.id) >= 0) m += k; else if (x.leave.indexOf(o.id) >= 0) m += k / 2; });
-    if (hrs && (hrs - m) / hrs < 0.8) low.push(o);
+    var pc = p5Time(SS, o.id).pct; if (pc != null && pc < 80) low.push(o);
   });
   return { st: st, hrs: hrs, miss: miss, nmiss: nmiss, low: low, abs: abs };
 }
@@ -3313,6 +3386,9 @@ function p5Issues() {
   if (!P5.credit) add(G1, 'e', 'ยังไม่ใส่หน่วยกิต', '', 'ใส่หน่วยกิต', p5Info);
   if (!P5.start) add(G1, 'w', 'ยังไม่ใส่วันเริ่มภาคเรียน', 'ใช้จัดตารางเวลาเรียน 20 สัปดาห์', 'ใส่วันที่', p5Info);
   if (!P5.desc) add(G1, 'e', 'ยังไม่มีคำอธิบายรายวิชา', '', 'เพิ่ม', p5Outcomes);
+  var cd = String(sub.code || '').replace(/\s/g, '').match(/^\D+\d\d(\d)\d(\d)$/), tm = +String(sub.term).split('/')[0];
+  if (cd && (tm === 1 || tm === 2) && +cd[2] % 2 !== tm % 2) add(G1, 'w', 'เลขท้ายรหัสวิชา ' + sub.code + ' ไม่ตรงกับภาคเรียนที่ ' + tm, 'เลขท้ายคี่ = ภาคเรียนที่ 1 · เลขท้ายคู่ = ภาคเรียนที่ 2', 'ดูข้อมูล', p5Info);
+  if (cd && cd[1] === '1' && n) { var nf = P5.outs.map(function (x, i) { return /\((ระหว่างทาง|ปลายทาง)\)/.test(x) ? 0 : i + 1; }).filter(Boolean); if (nf.length) add(G2, 'w', 'ตัวชี้วัดข้อ ' + nf.join(', ') + ' ยังไม่ระบุ (ระหว่างทาง) หรือ (ปลายทาง)', 'รูปแบบ: รหัสตัวชี้วัด (ระหว่างทาง หรือ ปลายทาง) ข้อความตัวชี้วัด', 'แก้', p5Outcomes); }
   if (!n) add(G2, 'e', 'ยังไม่มีรายการตัวชี้วัด/ผลการเรียนรู้', '', 'เพิ่ม', p5Outcomes);
   var used = {};
   need.forEach(function (it) {
@@ -3343,9 +3419,11 @@ function p5Issues() {
     if (R.err) { add(g, 'i', 'โหลดข้อมูลห้องนี้ไม่สำเร็จ', R.err, 'ลองใหม่', pp5Fill); return; }
     var S = p5RoomStat(sub, r);
     if (!S.hrs) add(g, 'e', 'ยังไม่มีข้อมูลเวลาเรียน', 'ดึงจาก SPK Pro หรือเช็กชื่อในแอป', 'ไปเช็กชื่อ', function () { p5GoAtt(r); });
+    var FL = p5FillOf(r), gp = p5Gaps(sub, r, R.sess).filter(function (k) { return !(k in FL); });
+    if (gp.length) add(g, 'w', 'มี ' + gp.length + ' คาบตามตารางสอนที่ยังไม่มีการเช็กชื่อ', gp.slice(0, 4).map(function (k) { var a = k.split('#'); return p5DM(a[0]) + ' คาบ ' + a[1]; }).join(', ') + (gp.length > 4 ? ' และอีก ' + (gp.length - 4) + ' คาบ' : '') + ' · รวมวันหยุด', 'ตรวจและยืนยัน', function () { p5GapOpen(r); });
     need.forEach(function (it) { var c = S.miss[it.id]; if (c === S.st.length && S.st.length) (allMiss[it.id] = allMiss[it.id] || []).push(r); if (c) add(g, 'w', '“' + it.name + '” ' + (c === S.st.length ? 'ยังไม่ได้ลงคะแนน' : 'คะแนนว่าง ' + c + '/' + S.st.length + ' คน'), (it.period ? it.period + ' · ' : '') + 'ใส่คะแนน หรือระบุ ไม่ส่ง/ขาดสอบ/ยกเว้น', 'ลงคะแนน', function () { p5GoItem(it.id, r); }); if (c === S.st.length) L[L.length - 1].it = it.id; });
     var nm = function (A) { return A.slice(0, 3).map(function (o) { return o.no + '. ' + o.name; }).join(', ') + (A.length > 3 ? ' และอีก ' + (A.length - 3) + ' คน' : ''); };
-    var lo = S.low.filter(function (o) { return RM[o.id] !== 'มส'; }); if (lo.length) add(g, 'e', 'เวลาเรียนไม่ถึง 80% ' + lo.length + ' คน แต่ยังไม่ติ๊ก มส', nm(lo), 'ติ๊ก ร/มส', function () { p5RmOpen(r); });
+    var lo = S.low.filter(function (o) { return RM[o.id] !== 'มส'; }); if (lo.length) add(g, 'e', 'ขาดเกินร้อยละ 20 ของเวลาเรียนทั้งภาค ' + lo.length + ' คน แต่ยังไม่ติ๊ก มส', nm(lo), 'ติ๊ก ร/มส', function () { p5RmOpen(r); });
     var ab = S.abs.filter(function (o, j, A) { return A.indexOf(o) === j && !RM[o.id]; }); if (ab.length) add(g, 'w', 'ขาดสอบ ' + ab.length + ' คน ยังไม่ติ๊ก ร', nm(ab), 'ติ๊ก ร/มส', function () { p5RmOpen(r); });
   });
   /* งานที่ยังไม่ได้ลงคะแนนเลยทุกห้อง = เรื่องของรายวิชา → รวมเป็นแถวเดียว (ห้องที่โหลดครบแล้วเท่านั้น) */
@@ -3483,22 +3561,21 @@ function p5RmOpen(room) {
   busy(true);
   Promise.all([callP('adminSummary', [TOK, sub.id, room]), callP('adminSessions', [TOK, sub.id, room])]).then(function (d) {
     busy(false);
-    var sum = d[0] || {}, sess = d[1] || [], AU = pp5Auto(sub, st, sum, sess, {}), A5 = anyMap(sum), info = {};
+    var sum = d[0] || {}, sess = p5Sess(room, d[1]), AU = pp5Auto(sub, st, sum, sess, {}), A5 = anyMap(sum), info = {};
     st.forEach(function (o) {
-      var m = 0, tot = 0; sess.forEach(function (s) { var k = s.n || 1; tot += k; if (s.absent.indexOf(o.id) >= 0 || s.late.indexOf(o.id) >= 0) m += k; else if (s.leave.indexOf(o.id) >= 0) m += k / 2; });
-      var rec = sum[o.id] || {}, W = wOf(sub, rec, A5), miss = 0, sc = 0;
+      var T = p5Time(sess, o.id), rec = sum[o.id] || {}, W = wOf(sub, rec, A5), miss = 0, sc = 0;
       sub.items.forEach(function (it) { if (it.hide) return; var x = rec[it.id], v = itemVal(it, x, W[it.id]); sc += v || 0; if (v == null || (x && /ไม่ส่ง|ขาดสอบ/.test(x.st || ''))) miss++; });
-      var pct = tot ? Math.round((tot - m) / tot * 1000) / 10 : null;
-      info[o.id] = { pct: pct, miss: miss, sc: r2(sc), sug: pct != null && pct < 80 ? 'มส' : miss ? 'ร' : '' };
+      var pct = T.pct;
+      info[o.id] = { pct: pct, m: T.m, base: T.base, miss: miss, sc: r2(sc), sug: pct != null && pct < 80 ? 'มส' : miss ? 'ร' : '' };
     });
     var b = document.createElement('div');
     var paint = function () {
-      b.innerHTML = '<div class="pnote"><b>มส</b> = เวลาเรียนไม่ถึง 80% · <b>ร</b> = ส่งงาน/สอบไม่ครบ รอแก้ · ระบบแนะนำให้ (ตัวเอียง) ครูเป็นคนตัดสินเอง · ค่าที่ติ๊กจะไปอยู่ในช่องระดับผลการเรียนของ ปพ.5</div>' +
+      b.innerHTML = '<div class="pnote"><b>มส</b> = เวลาเรียนไม่ถึง 80% ของเวลาเรียนทั้งภาค (ลา 2 = ขาด 1) · <b>ร</b> = ส่งงาน/สอบไม่ครบ รอแก้ · ระบบแนะนำให้ (ตัวเอียง) ครูเป็นคนตัดสินเอง · ค่าที่ติ๊กจะไปอยู่ในช่องระดับผลการเรียนของ ปพ.5</div>' +
         '<div class="rmh"><button type="button" data-rmall="1">ใช้ตามที่ระบบแนะนำทั้งหมด</button><button type="button" data-rmall="0">ล้างทั้งหมด</button></div>' +
         '<div class="rml">' + st.map(function (o) {
           var I = info[o.id], v = ED[o.id];
           return '<div class="rmr' + (v ? ' on' : '') + '"><span class="n">' + o.no + '</span><span class="x"><b>' + esc(o.name) + '</b><small>' +
-            'เวลาเรียน ' + (I.pct == null ? '–' : '<span class="' + (I.pct < 80 ? 'bad' : '') + '">' + I.pct + '%</span>') + ' · ค้าง ' + I.miss + ' รายการ · คะแนน ' + I.sc +
+            'เวลาเรียน ' + (I.pct == null ? '–' : '<span class="' + (I.pct < 80 ? 'bad' : '') + '">' + I.pct + '%</span> (ขาด ' + I.m + ' จาก ' + I.base + ' ชม.)') + ' · ค้าง ' + I.miss + ' รายการ · คะแนน ' + I.sc +
             (I.sug && I.sug !== v ? ' · <i>แนะนำ ' + I.sug + '</i>' : '') + '</small></span>' +
             ['', 'ร', 'มส'].map(function (k) { return '<button type="button" data-rmid="' + o.id + '" data-rmv="' + k + '" class="' + (v === k ? 'on' : '') + '">' + (k || 'ปกติ') + '</button>'; }).join('') + '</div>';
         }).join('') + '</div>';
@@ -3523,7 +3600,7 @@ function p5Attr(room) {
   busy(true);
   Promise.all([callP('adminSummary', [TOK, sub.id, room]), callP('adminSessions', [TOK, sub.id, room])]).then(function (d) {
     busy(false);
-    var AU = pp5Auto(sub, st, d[0] || {}, d[1] || [], {}), ED = {}, open = {};
+    var AU = pp5Auto(sub, st, d[0] || {}, p5Sess(room, d[1]), {}), ED = {}, open = {};
     st.forEach(function (o) { var v = String(P5.attr[o.id] || ''); ED[o.id] = PP5_ACOLS.map(function (x, j) { return /[0-3]/.test(v.charAt(j)) ? v.charAt(j) : '-'; }); });
     var val = function (id, j) { return ED[id][j] === '-' ? AU[id].auto[j] : +ED[id][j]; };
     var rng = [[0, 5], [5, 13], [13, 18]];
@@ -3579,7 +3656,11 @@ function pp5Run(rooms, dry) {
     rooms.forEach(function (room) {
       chain = chain.then(function () {
         return Promise.all([callP('adminSummary', [TOK, sub.id, room]), callP('adminSessions', [TOK, sub.id, room])]).then(function (d) {
-          return pp5Room(tpl, sub, room, pp5Opt(room), d[0] || {}, d[1] || [], pd).then(function (f) { all.push(f); });
+          var raw = d[1] || [], o = pp5Opt(room), F = p5FillOf(room, pd), ds = raw.filter(function (s) { return s.absent.length; }).map(function (s) { return s.date; }).filter(function (x, i, A) { return A.indexOf(x) === i; });
+          o.gaps = p5Gaps(sub, room, raw).filter(function (k) { return !(k in F); }).length;
+          return (ds.length ? callP('adminSpkDays', [TOK, room, ds]).then(function (r) { o.skip = {}; Object.keys(r.days || {}).forEach(function (k) { o.skip[k] = r.days[k].skip || {}; }); }, function () { o.skipErr = true; }) : Promise.resolve()).then(function () {   // หนีเรียน = น
+            return pp5Room(tpl, sub, room, o, d[0] || {}, p5Sess(room, raw, pd), pd);
+          }).then(function (f) { all.push(f); });
         });
       });
     });
