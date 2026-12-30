@@ -2971,6 +2971,7 @@ function p5Gaps(sub, room, sess) {
   });
   return L;
 }
+var P5_HOL = { '01-01': 'วันขึ้นปีใหม่', '04-06': 'วันจักรี', '04-13': 'วันสงกรานต์', '04-14': 'วันสงกรานต์', '04-15': 'วันสงกรานต์', '05-01': 'วันแรงงานแห่งชาติ', '05-04': 'วันฉัตรมงคล', '07-28': 'วันเฉลิมพระชนมพรรษา ร.10', '08-12': 'วันแม่แห่งชาติ', '10-13': 'วันนวมินทรมหาราช', '10-23': 'วันปิยมหาราช', '12-05': 'วันพ่อแห่งชาติ', '12-10': 'วันรัฐธรรมนูญ', '12-31': 'วันสิ้นปี' };   // วันหยุดที่วันที่ตายตัว (วันหยุดชดเชย/อื่น ๆ ใช้จาก SPK Pro หรือพิมพ์เอง)
 /** ครูตรวจแล้วยืนยันคาบที่ไม่ได้เช็กชื่อ/วันหยุด → ลงมาเรียน ยกเว้นคนที่ SPK Pro บันทึกว่าขาดหรือลาทั้งวัน */
 function p5GapOpen(room) {
   var sub = SUB; busy(true);
@@ -2985,11 +2986,11 @@ function p5GapOpen(room) {
       b.innerHTML = '<div class="pnote">คาบเหล่านี้อยู่ในตารางสอน แต่ยังไม่มีการเช็กชื่อ · คาบที่ติ๊กไว้จะลงใน ปพ.5 ว่า <b>มาเรียน</b> ทุกคน ยกเว้นคนที่ SPK Pro บันทึกว่าขาดหรือลาทั้งวัน · เอาติ๊กออก ถ้าไม่ต้องการนับคาบนั้น<br>ใช้เฉพาะ ปพ.5 ไม่เปลี่ยนการเช็กชื่อและคะแนนในแอป</div>' +
         (D.err ? '<div class="p5ck bad"><b>อ่านข้อมูลขาด/ลาทั้งวันจาก SPK Pro ไม่ได้</b><small>' + esc(D.err) + ' · ตอนนี้ยืนยันได้เฉพาะวันหยุด (พิมพ์ชื่อวันหยุดในช่อง)</small></div>' : '') +
         keys.map(function (k) {
-          var a = k.split('#'), d = (D.days || {})[a[0]] || {}, old = F[k], hol = old ? old[0] : (D.hol || {})[a[0]] || '', ab = who(d.abs), lv = who(d.leave);
+          var a = k.split('#'), d = (D.days || {})[a[0]] || {}, old = F[k], hol = old ? old[0] : (D.hol || {})[a[0]] || P5_HOL[a[0].slice(5)] || '', none = !D.err && !d.n, ab = who(d.abs), lv = who(d.leave);
           var on = old === 0 ? false : old ? true : !D.err || !!hol;
-          return '<div class="p5ck p5gp" data-k="' + k + '" data-a="' + ab.join(' ') + '" data-l="' + lv.join(' ') + '"><label><input type="checkbox"' + (on ? ' checked' : '') + '> <span>' + esc(thaiDate(a[0])) + ' · คาบ ' + a[1] + '</span></label>' +
+          return '<div class="p5ck p5gp' + (none && !hol ? ' wn' : '') + '" data-k="' + k + '" data-a="' + ab.join(' ') + '" data-l="' + lv.join(' ') + '"><label><input type="checkbox"' + (on ? ' checked' : '') + '> <span>' + esc(thaiDate(a[0])) + ' · คาบ ' + a[1] + '</span></label>' +
             '<input class="tx" type="text" placeholder="ชื่อวันหยุด (ถ้าเป็นวันหยุด)" value="' + esc(hol) + '">' +
-            '<small>' + (ab.length ? 'ขาดทั้งวัน: ' + esc(nm(ab)) + '<br>' : '') + (lv.length ? 'ลาทั้งวัน: ' + esc(nm(lv)) : '') + (!ab.length && !lv.length && !D.err ? 'ไม่มีคนขาดหรือลาทั้งวัน' : '') + '</small></div>';
+            '<small>' + (ab.length ? 'ขาดทั้งวัน: ' + esc(nm(ab)) + '<br>' : '') + (lv.length ? 'ลาทั้งวัน: ' + esc(nm(lv)) : '') + (none ? 'SPK Pro ไม่มีข้อมูลการมาโรงเรียนของวันนี้' + (hol ? '' : ' จึงไม่ทราบว่ามีคนขาดหรือลาหรือไม่') : !ab.length && !lv.length && !D.err ? 'ไม่มีคนขาดหรือลาทั้งวัน' : '') + '</small></div>';
         }).join('');
       p5Modal('คาบที่ยังไม่มีการเช็กชื่อ · ' + room, b, function () {
         var N = p5FillOf(room), bad = '';
