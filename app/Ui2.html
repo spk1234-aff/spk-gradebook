@@ -222,7 +222,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   renderAlerts = function (subs) { ra0(subs); CARD = build(subs); drawCards(); };
   var bk0 = bakRow; bakRow = function () { bk0(); if (CARD.chk) drawCards(); };
   var lh0 = loadHome;
-  loadHome = function () { lh0(); if (TAB === 'home') { drawToday(); loadGaps(curTermSubs()); } };
+  loadHome = function () { if (TAB === 'home' && SUB && U2.isTest && U2.isTest(SUB)) { var cs = curTermSubs()[0]; if (cs) { selSub(cs); B.classList.remove('u2pk'); } } lh0(); if (TAB === 'home') { drawToday(); loadGaps(curTermSubs()); } };
 
   /* ----- ตั้งค่า ----- */
   var S = el('div'); S.id = 'u2s'; $('tMg').insertBefore(S, $('tMg').firstChild);
@@ -233,7 +233,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
       '<div class="u2sec"><h2>รายวิชา ' + '<span class="u2seg">' + subs.map(function (s, k) { return '<button type="button" data-v="' + DATA.indexOf(s) + '" class="' + (s === SUB ? 'on' : '') + '" aria-pressed="' + (s === SUB) + '">' + esc(s.code) + '</button>'; }).join('') + '</span></h2><div class="u2tiles">' +
       tile('st', '📐', 'โครงสร้างคะแนน', 'งาน การสอบ และสัดส่วน') + tile('info', '📘', 'ข้อมูลรายวิชา', 'หน่วยกิต วันเปิดเรียน') + tile('outs', '🎯', 'คำอธิบายและตัวชี้วัด', 'ใช้ใน ปพ.5') + tile('sub', '🗓️', 'รายวิชาและห้อง', 'เพิ่มหรือแก้วิชาที่สอน') + '</div></div>' +
       '<div class="u2sec"><h2>นักเรียน</h2><div class="u2tiles">' + tile('stu', '👥', 'รายชื่อนักเรียน', 'เพิ่ม แก้ไข ย้ายออก') + tile('pin', '🔐', 'ใบ PIN และบัญชี', 'พิมพ์ใบแจ้งรหัส') + tile('bell', '🔔', 'แจ้งเตือนนักเรียน', 'ประกาศ และกฎ') + '</div></div>' +
-      '<div class="u2sec"><h2>ระบบ</h2><div class="u2tiles">' + tile('spk', '🔗', 'SPK Pro', 'ดึงข้อมูล เชื่อมบัญชี') + tile('bak', '☁️', 'สำรองและกู้คืน', 'สำรองทุกวัน 18:00 น.') + tile('term', '🔄', 'ภาคเรียนใหม่', 'คัดลอกวิชาเดิม') + tile('tpl', '📎', 'แบบฟอร์ม ปพ.5', 'ไฟล์ของโรงเรียน') +
+      '<div class="u2sec"><h2>ระบบ</h2><div class="u2tiles">' + tile('spk', '🔗', 'SPK Pro', 'ดึงข้อมูล เชื่อมบัญชี') + tile('bak', '☁️', 'สำรองและกู้คืน', 'สำรองทุกวัน 18:00 น.') + tile('term', '🔄', 'ภาคเรียนใหม่', 'คัดลอกวิชาเดิม') + tile('tpl', '📎', 'แบบฟอร์ม ปพ.5', 'ไฟล์ของโรงเรียน') + tile('test', '🧪', 'บัญชีทดสอบ', 'ลองส่งงานแบบนักเรียน') +
       tile('old', '↩️', 'เปิดหน้าเดิม', 'ใช้ข้อมูลชุดเดียวกัน', 'mob') + tile('out', '🚪', 'ออกจากระบบ', 'เฉพาะเครื่องนี้') + '</div></div>';
   }
   function mgDo(k) { var b = document.querySelector('#mgMenu [data-mg="' + k + '"]'); if (b) b.click(); }
@@ -244,7 +244,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
     pin: function () { needMg(function () { medSheet('ใบ PIN และบัญชี', '', [{ ic: '🖨️', t: 'พิมพ์ใบ PIN', d: 'ทีละห้องหรือทุกห้อง', fn: function () { mgDo('pin'); } }, { ic: '🔐', t: 'ตรวจบัญชีเข้าดูคะแนน', d: 'ให้ตรงกับรายชื่อปัจจุบัน', fn: function () { mgDo('acc'); } }]); }); },
     bell: function () { $('uBell').click(); }, spk: function () { $('spkBtn').click(); },
     bak: function () { medSheet('สำรองและกู้คืน', $('mgBak').textContent, [{ ic: '💾', t: 'สำรองตอนนี้', d: 'เก็บลง Google Drive', fn: function () { mgDo('bak'); } }, { ic: '♻️', t: 'กู้คืนจากไฟล์สำรอง', d: 'ตรวจก่อนกู้คืนทุกครั้ง', fn: function () { mgDo('rest'); } }, { ic: '📄', t: 'ดึงข้อมูลจาก Google Sheet', d: 'ใช้เมื่อแก้รายชื่อในชีตไว้', fn: function () { $('hSync').click(); } }]); },
-    term: function () { needMg(function () { mgDo('term'); }); }, tpl: function () { pp5Pick(null); }, old: function () { location.href = OLD; }, out: function () { $('logout').click(); }
+    term: function () { needMg(function () { mgDo('term'); }); }, tpl: function () { pp5Pick(null); }, test: function () { U2.test(); }, old: function () { location.href = OLD; }, out: function () { $('logout').click(); }
   };
   S.onclick = function (e) {
     var v = e.target.closest('[data-v]'), b = e.target.closest('[data-s]');
@@ -316,6 +316,50 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   subs.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return; if (b.dataset.old) { B.classList.toggle('u2pk'); return; }
     var s = DATA[+b.dataset.v]; if (!s || s === SUB || !confirmLeave()) return; B.classList.remove('u2pk'); selSub(s); load();
+  };
+
+  /* ----- 🧪 บัญชีทดสอบ: นักเรียนจำลอง 1 คน อยู่ภาคเรียน 1/2500 วิชา "ทดสอบ" ห้อง ม.0/1 (ไม่ใช่ภาคเรียนล่าสุด จึงไม่อยู่ในหน้าวันนี้ ปพ.5 การดึง SPK Pro และแจ้งเตือนรายวัน) ----- */
+  var TT = '1/2500', TID = '99001', TROOM = 'ม.0/1', TSUB = 'ทดสอบ-1-2500', TNAME = 'นักเรียนทดสอบ ระบบส่งงาน';
+  U2.isTest = function (s) { return s.id === TSUB; };
+  function testInfo() {
+    return callP('adminRoster', [TOK]).then(function (L) {
+      var me = null, clash = false, sub = null;
+      (L || []).forEach(function (t) { t.rooms.forEach(function (r) { r.students.forEach(function (o) { if (o.id !== TID) return; if (t.term === TT && o.name === TNAME) me = o; else clash = true; }); }); t.subs.forEach(function (x) { if (x.id === TSUB) sub = x; }); });
+      return { me: me, clash: clash, sub: sub, d: DATA.filter(U2.isTest)[0] || null };
+    });
+  }
+  function testData() { return callP('adminData', []).then(function (d) { dataRefresh(d); return DATA.filter(U2.isTest)[0]; }); }
+  function testMake() {
+    busy(true); prog('กำลังสร้างบัญชีทดสอบ…');
+    return testInfo().then(function (I) {
+      if (I.clash) throw new Error('เลขประจำตัว ' + TID + ' มีคนใช้อยู่แล้ว จึงไม่สร้างทับ');
+      return callP('adminSubjectSave', [TOK, { id: I.sub ? TSUB : '', term: TT, code: 'ทดสอบ', name: 'ทดสอบระบบส่งงาน', rooms: [TROOM], teacher: 'ทดสอบ', w: ['100', '', '', ''], status: 'เปิด' }]);
+    }).then(function (id) { if (id !== TSUB) throw new Error('รหัสวิชาทดสอบไม่ตรง'); return callP('adminRosterSave', [TOK, TT, [{ id: TID, name: TNAME, room: TROOM, no: 1 }]]); })
+      .then(function (r) { if (r.bad.length) throw new Error(r.bad.join(', ')); return testData(); })
+      .then(function (s) { var it = s && s.items.filter(function (x) { return !x.auto; })[0]; return it ? it.id : callP('adminSaveItem', [TOK, { subId: TSUB, id: '', name: 'งานทดสอบ (ไม่มีคะแนนจริง)', topic: '', full: '10', as: '', period: 'ก่อนกลางภาค' }]).then(function (r) { return r.id; }); })
+      .then(function (id) { return callP('adminSetSubmit', [TOK, id, true, { due: '', group: false, pages: '' }]); })
+      .then(testData).then(function () { return callP('adminSyncAccounts', [TOK]); })
+      .then(function (r) { var bad = (r.failed || []).filter(function (x) { return x.indexOf(TID) === 0; }); if (bad.length) throw new Error(bad[0]); })
+      .then(function () { busy(false); prog(); toast('สร้างบัญชีทดสอบแล้ว ✓'); U2.test(); }, function (e) { busy(false); prog(); alert('สร้างบัญชีทดสอบไม่สำเร็จ: ' + (e && e.message || e)); });
+  }
+  function testClear(I) {   // ลบเฉพาะไฟล์และงานที่ส่งของเลข 99001 ในวิชาทดสอบ
+    var L = I.d ? I.d.items.filter(function (x) { return !x.auto; }) : [];
+    return callP('adminTodo', [TOK, TSUB]).then(function (T) { return L.reduce(function (p, it) { return p.then(function (n) { return ((T[it.id] || {}).sub || []).indexOf(TID) < 0 ? n : callP('adminDeleteSubmission', [TOK, it.id, TID]).then(function () { return n + 1; }); }); }, Promise.resolve(0)); });
+  }
+  U2.test = function () {
+    testInfo().then(function (I) {
+      if (!I.me || !I.d) { medSheet('บัญชีทดสอบ', 'นักเรียนจำลอง 1 คน อยู่คนละภาคเรียนและคนละวิชากับข้อมูลจริง', [{ ic: '🧪', t: 'สร้างบัญชีทดสอบ', d: 'ได้เลขประจำตัวและ PIN สำหรับลองส่งงาน', fn: testMake }]); return; }
+      var it = I.d.items.filter(function (x) { return !x.auto; })[0];
+      medSheet('บัญชีทดสอบ', 'เลขประจำตัว ' + TID + ' · PIN ' + I.me.pin, [
+        { ic: '📥', t: 'ดูงานที่ส่งเข้ามา', d: 'เปิดหน้างานทดสอบ', fn: function () { if (!confirmLeave() || !it) return; selSub(I.d); goItem(it.id, 'save'); } },
+        { ic: '🧹', t: 'ล้างงานที่ส่งแล้ว', d: 'เริ่มทดสอบใหม่ บัญชียังอยู่', fn: function () { busy(true); testClear(I).then(function (n) { busy(false); toast(n ? 'ล้างงานทดสอบแล้ว ✓' : 'ยังไม่มีงานที่ส่ง'); }, function (e) { busy(false); alert('ล้างไม่สำเร็จ: ' + e.message); }); } },
+        { ic: '🗑️', t: 'ลบบัญชีทดสอบ', d: 'ลบนักเรียน งาน และไฟล์ทดสอบ', cls: 'dan', fn: function () {
+          if (!confirm('ลบบัญชีทดสอบ งานทดสอบ และไฟล์ที่ส่งด้วยบัญชีนี้?')) return; busy(true);
+          testClear(I).then(function () { return it ? callP('adminDeleteItem', [TOK, it.id]) : 0; }).then(function () { return callP('adminRosterRemove', [TOK, TT, [TID]]); })
+            .then(function () { return callP('adminSubjectSave', [TOK, { id: TSUB, term: TT, code: 'ทดสอบ', name: 'ทดสอบระบบส่งงาน', rooms: [], teacher: 'ทดสอบ', status: 'ปิด' }]); }).then(testData)
+            .then(function () { busy(false); toast('ลบบัญชีทดสอบแล้ว ✓'); }, function (e) { busy(false); alert('ลบไม่สำเร็จ: ' + e.message); });
+        } }]);
+    }).catch(function (e) { alert('เปิดบัญชีทดสอบไม่สำเร็จ: ' + e.message); });
   };
 
   /* ----- เช็กชื่อ ----- */
