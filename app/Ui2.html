@@ -82,6 +82,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
 <script>
 (function () {
   if (!window.SE_UI2) return;
+  var U2 = window.U2 = {};   // ส่วนที่ 2 ด้านล่างเติมฟังก์ชันเข้ามา
   var B = document.body, OLD = 'admin-old.html';
   var NAV = [['home', '🏠', 'วันนี้'], ['att', '✅', 'เช็กชื่อ'], ['work', '📝', 'งานและคะแนน'], ['pp5', '📄', 'ปพ.5 และ SGS'], ['med', '📚', 'คลังสื่อ'], ['mg', '⚙️', 'ตั้งค่า']];
   var NAVM = [['home', '🏠', 'วันนี้'], ['att', '✅', 'เช็กชื่อ'], ['work', '📝', 'งาน'], ['pp5', '📄', 'ปพ.5'], ['mg', '☰', 'เมนู']];
@@ -89,7 +90,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   var NAME = { home: 'วันนี้', att: 'เช็กชื่อ', work: 'งานและคะแนน', score: 'งานและคะแนน', sheet: 'ตารางคะแนน', sum: 'คะแนนรายคน', pp5: 'ปพ.5 และ SGS', med: 'คลังสื่อ', mg: 'ตั้งค่า', st: 'โครงสร้างคะแนน' };
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function wide() { return matchMedia('(min-width:1000px)').matches; }
-  function go(t) { if (!confirmLeave()) return false; if (t === 'mg') MGV = 'menu'; showTab(t); load(); return true; }
+  function go(t) { if (!confirmLeave()) return false; if (t === 'mg') MGV = 'menu'; if (t === 'att' && U2.attAuto && U2.attAuto()) return true; showTab(t); load(); return true; }
   function pick(s) { if (s !== SUB) selSub(s); }
 
   /* ----- เมนู ----- */
@@ -105,6 +106,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   document.querySelector('.topbar .in').insertBefore(find, $('uSync'));
   var TT = document.querySelector('.topbar .tt b'), TS = $('tSubT'), TT0 = TT.textContent, TS0 = TS.textContent;
   function title() {
+    if (U2.head) U2.head();
     TT.textContent = NAME[TAB] || 'Sir\'Earth Class';
     var d = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     TS.textContent = TAB === 'home' || !SUB ? d : TAB === 'mg' ? 'ภาคเรียน ' + (MGT || SUB.term) : TAB === 'med' ? 'ไฟล์สอน ข้อสอบ และเฉลย' : SUB.code + ' ' + SUB.name + (/^(att|sheet|sum|score)$/.test(TAB) ? ' · ' + ROOM : '');
@@ -121,13 +123,6 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   var back = el('button', 'u2back hidden'); back.type = 'button'; back.onclick = function () { go(TAB === 'st' ? 'mg' : 'work'); };
   $('rmBar').parentNode.insertBefore(back, $('rmBar'));
   $('goHome').innerHTML = ic('left') + ' งานทั้งหมด'; $('goHome').onclick = function () { go('work'); };
-
-  /* งานและคะแนน: ทางเข้าที่เคยอยู่หน้าแรกและเมนูห้องเรียน */
-  (function () {
-    var bar = document.querySelector('#tWork .uwbar');
-    [['▦ ตารางคะแนนทั้งห้อง', function () { go('sheet'); }], ['ตรวจข้อสอบ', function () { if (confirmLeave()) xwOpen(); }]].forEach(function (x) { var b = el('button', 'ubtn', x[0]); b.type = 'button'; b.onclick = x[1]; bar.appendChild(b); });
-    bar.style.flexWrap = 'wrap';
-  })();
 
   /* ----- ค้นหา: ใช้ช่อง "พิมพ์สั่ง" เดิม แต่เปิดเป็นหน้าต่างได้ทุกหน้า ----- */
   var cbox = el('div', 'u2cmd hidden', '<div class="bx" role="dialog" aria-label="ค้นหา"><div class="hd"><span>ค้นหานักเรียนหรือเมนู</span><button type="button" class="ubtn" data-x="1">ปิด</button></div></div>');
@@ -175,6 +170,8 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
         var nsub = st.filter(function (o) { return sub[o.id]; }).length, wait = st.filter(function (o) { return sub[o.id] && !sc[o.id]; }).length;
         var o = { s: s, it: it, x: x, n: st.length, sub: nsub, wait: wait, due: h.due || '' };
         if (h.open && (!due || due > now)) C.open.push(o);
+        var recv = h.open && due > now && x.k === 'chk';   // ยังรับงานอยู่ → อยู่ในกลุ่มกำลังรับงานอย่างเดียว
+        if (recv) return;
         if (/^(q|ai|chk|omr)$/.test(x.k)) C.chk.push(o); else if (/^(part|pub)$/.test(x.k)) C.fin.push(o);
       });
     });
@@ -201,7 +198,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
     var act = { chk: 'ตรวจงาน', open: 'ดูงานที่ส่ง', fin: 'เปิดดู' }[k];
     b.innerHTML = '<div class="u2box">' + CARD[k].map(function (o, i) {
       var t = k === 'open' ? 'ส่งแล้ว ' + o.sub + ' จาก ' + o.n + ' คน' + (o.due ? ' · ปิดรับ ' + dshort(o.due) : ' · ไม่กำหนดวันปิดรับ') : o.x.x.replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, '');
-      return '<div class="u2row"><div class="n"><b>' + hIcon(o.it) + ' ' + esc(o.it.name) + '</b><small>' + esc(o.s.code) + ' · ' + esc(t) + '</small></div><button type="button" class="u2btn' + (k === 'chk' ? '' : ' g') + '" data-i="' + i + '">' + act + '</button></div>';
+      return '<div class="u2row"><div class="n"><b>' + hIcon(o.it) + ' ' + esc(o.it.name).replace(/_/g, '_<wbr>') + '</b><small>' + esc(o.s.code) + ' · ' + esc(t) + '</small></div><button type="button" class="u2btn' + (k === 'chk' ? '' : ' g') + '" data-i="' + i + '">' + act + '</button></div>';
     }).join('') + '</div>';
   }
   $('u2a').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; if (b.dataset.c === 'bak') { go('mg'); return; } OPENC = OPENC === b.dataset.c ? '' : b.dataset.c; drawCards(); };
@@ -260,5 +257,161 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   $('mgBack').textContent = '‹ กลับหน้าตั้งค่า'; $('mgBack').className = 'u2back u2mgb'; $('tMg').insertBefore($('mgBack'), S);
 
   var st0 = start; start = function (d) { var t = String((d[0] || {}).teacher || '').replace(/^(นางสาว|นาย|นาง|ดร\.)\s*/, '').split(' ')[0]; $('u2who').textContent = t ? 'ครู' + t : ''; st0(d); };
+})();
+</script>
+
+<style>
+/* ----- แถบเลือกวิชา ----- */
+.u2subs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.u2 .picker{display:none}.u2.u2pk .picker{display:flex}
+.u2chip{min-height:42px;padding:0 16px;border-radius:21px;border:1px solid #cbd5e1;background:#fff;font-size:15.5px;color:#334155;white-space:nowrap}
+.u2chip small{font-size:13px;color:#55637a}.u2chip.on{background:var(--primary);border-color:var(--primary);color:#fff}.u2chip.on small{color:#dbe6ff}.u2chip.t{border-color:transparent;background:none;color:var(--primary)}
+.u2 .rooms{margin-bottom:14px}
+.u2more{margin:18px 0 0;background:none}.u2more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;padding:10px 18px;background:#fff;border-radius:16px;box-shadow:0 3px 0 #d3dcee;font-size:16px;color:#334155}
+.u2more>summary::-webkit-details-marker{display:none}.u2more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid #64748b;border-bottom:2px solid #64748b;transform:rotate(45deg);flex:none}.u2more[open]>summary::after{transform:rotate(225deg)}
+.u2more>.in{padding-top:14px}
+/* ----- เช็กชื่อ ----- */
+.u2at{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.u2[data-tab=att]:not(.u2ax) .u2subs,.u2[data-tab=att]:not(.u2ax) .rooms,.u2[data-tab=att]:not(.u2ax) .row2,.u2[data-tab=att]:not(.u2ax) .picker{display:none}
+.u2 #aList{background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;overflow:hidden;display:block}
+.u2 #aList .stu{display:flex;align-items:center;gap:12px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:7px 14px;background:#fff;min-height:58px}
+.u2 #aList .stu:last-child{border-bottom:0}.u2 #aList .stu .no{flex:none;width:30px;text-align:center}.u2 #aList .stu .nm{flex:1;min-width:0;cursor:pointer}
+.u2 #aList .stu .nm small{display:none}.u2 #aList .stu>:not(.no):not(.nm):not(.st){display:none}
+.u2 #aList .st{display:block;flex:none;width:auto;margin:0}.u2 #aList .st button{display:none}
+.u2 #aList .st button.on{display:flex;align-items:center;justify-content:center;gap:6px;min-width:88px;min-height:44px;border-radius:22px;border:1px solid transparent;font-size:16px;font-weight:500;box-shadow:none}
+.u2 #aList .st button.on.m{background:#e7f6ec;color:#166534}.u2 #aList .st button.on.k{background:#fde8e8;color:#b91c1c}.u2 #aList .st button.on.l{background:#ede9fe;color:#6d28d9}.u2 #aList .st button.on.s{background:#fef3c7;color:#92400e}
+.u2 #aList .stu.k{background:#fff7f7}.u2 #aList .stu.l{background:#fbfaff}.u2 #aList .stu.s{background:#fffdf5}
+/* ----- งาน 1 ชิ้น ----- */
+.u2[data-tab=score] .u2subs,.u2[data-tab=score] .picker,.u2 #tScore .ihl,.u2 #tScore .ihead>#sItem,.u2 #tScore .ihead>.tools{display:none}
+.u2 #tScore .ihead{background:none;border:0;box-shadow:none;padding:0 0 12px;margin:0}
+.u2it h2{margin:0;font-size:21px;font-weight:500;line-height:1.45;color:var(--ink)}
+.u2opt{background:#fff;border-radius:16px;box-shadow:0 3px 0 #d3dcee;padding:16px 18px;display:flex;flex-direction:column;gap:14px}.u2opt select{width:100%;min-height:44px}.u2opt .alt{margin:0;text-align:left}
+.u2 #tWork>.hcard,.u2 #tWork>.uwbar{display:none}
+.u2bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+/* ----- ปพ.5 ----- */
+.u2num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600}.u2num.ok{background:#dcfce7;color:#166534}
+.u2two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:14px}
+.u2two>div{background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.u2two b{font-size:17px;font-weight:500}.u2two small{font-size:14.5px;color:#55637a}.u2two .u2btn{margin-top:auto}
+@media (max-width:699px){.u2subs small{display:none}.u2num{width:32px;height:32px}.u2row .u2btn{min-width:84px}.u2bar .u2btn{flex:1 1 auto;padding:0 12px}}
+</style>
+<script>
+(function () {
+  if (!window.SE_UI2 || !window.U2) return;
+  var B = document.body;
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function more(t, kids) { var d = el('details', 'u2more', '<summary><span>' + t + '</span></summary><div class="in"></div>'); kids.forEach(function (k) { if (k) d.lastChild.appendChild(k); }); return d; }
+  function plain(t) { return String(t).replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, ''); }
+
+  /* ----- เลือกวิชา: ปุ่มของภาคเรียนปัจจุบัน · ภาคเรียนเก่าอยู่ในปุ่มท้ายแถว ----- */
+  var picker = document.querySelector('.card.picker'), subs = el('div', 'u2subs'), at = el('div', 'u2at hidden');
+  picker.parentNode.insertBefore(at, picker); picker.parentNode.insertBefore(subs, picker);
+  U2.head = function () {
+    var show = SUB && !/^(home|med|mg)$/.test(TAB), L = curTermSubs();
+    subs.classList.toggle('hidden', !show); at.classList.toggle('hidden', TAB !== 'att'); if (!show) return;
+    if (L.indexOf(SUB) < 0) B.classList.add('u2pk');
+    subs.innerHTML = L.map(function (s) { return '<button type="button" class="u2chip' + (s === SUB ? ' on' : '') + '" data-v="' + DATA.indexOf(s) + '" aria-pressed="' + (s === SUB) + '">' + esc(s.code) + ' <small>' + esc(s.name) + '</small></button>'; }).join('') + (DATA.length > L.length ? '<button type="button" class="u2chip t" data-old="1">ภาคเรียนอื่น</button>' : '');
+  };
+  subs.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return; if (b.dataset.old) { B.classList.toggle('u2pk'); return; }
+    var s = DATA[+b.dataset.v]; if (!s || s === SUB || !confirmLeave()) return; B.classList.remove('u2pk'); selSub(s); load();
+  };
+
+  /* ----- เช็กชื่อ ----- */
+  (function () {
+    var t = $('tAtt'); t.appendChild(more('สถิติห้อง คาบที่บันทึกแล้ว และ SPK Pro', [$('aStat'), t.querySelector('.spk'), t.querySelector('.hist')]));
+  })();
+  function slotNow() {   // คาบที่กำลังสอน → คาบถัดไป → คาบสุดท้ายของวัน
+    var L = todaySlots(), now = hm(new Date()); if (!L.length) return null;
+    return L.filter(function (x) { return ((PT[x.p + x.len - 1] || [])[1] || '') > now; })[0] || L[L.length - 1];
+  }
+  function openSlot(x) {
+    if (x.s !== SUB) selSub(x.s); ROOM = x.r; renderRooms(); $('aDate').value = today(); $('aP').innerHTML = '<option value="' + x.p + '">' + x.p + '</option>'; $('aP').value = String(x.p);
+    B.classList.remove('u2ax'); showTab('att'); load();
+  }
+  U2.attAuto = function () { var x = slotNow(); if (!x) { B.classList.add('u2ax'); return false; } openSlot(x); return true; };
+  function drawAt() {
+    var L = todaySlots(), cur = -1; L.forEach(function (x, k) { if (x.s === SUB && x.r === ROOM && $('aDate').value === today() && +$('aP').value === x.p) cur = k; });
+    if (cur < 0) B.classList.add('u2ax');
+    at.innerHTML = L.map(function (x, k) { return '<button type="button" class="u2chip' + (k === cur ? ' on' : '') + '" data-k="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(x.r) + ' <small>คาบ ' + x.p + (x.len > 1 ? '–' + (x.p + x.len - 1) : '') + '</small></button>'; }).join('') +
+      '<button type="button" class="u2chip t" data-x="1" aria-expanded="' + B.classList.contains('u2ax') + '">' + (B.classList.contains('u2ax') && cur >= 0 ? 'ซ่อนตัวเลือก' : 'เลือกวันหรือคาบอื่น') + '</button>';
+  }
+  at.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.x) { B.classList.toggle('u2ax'); drawAt(); return; }
+    var x = todaySlots()[+b.dataset.k]; if (x && confirmLeave()) openSlot(x);
+  };
+  var fa0 = fillAttFromSession; fillAttFromSession = function () { fa0(); drawAt(); $('aTip').innerHTML = (sessionAt() ? '<b>คาบนี้บันทึกแล้ว</b> แก้ไขแล้วกดบันทึกอีกครั้ง' : 'ทุกคนเป็น <b>มา</b> อยู่แล้ว') + ' · แตะเฉพาะคนที่ไม่มา แตะซ้ำเพื่อเปลี่ยนเป็น ขาด ลา หรือสาย'; };
+  var ra0 = renderAtt, ORD = ['มา', 'ขาด', 'ลา', 'สาย'];
+  renderAtt = function () {
+    ra0();
+    $('aList').querySelectorAll('.stu').forEach(function (row) {
+      var b = row.querySelector('.st button.on'), nm = row.querySelector('.nm'); if (!b || !nm) return; var id = b.dataset.id;
+      var next = function () { A[id] = ORD[(ORD.indexOf(A[id]) + 1) % 4]; DIRTY = true; renderAtt(); var f = $('aList').querySelector('.st button.on[data-id="' + id + '"]'); if (f) f.focus({ preventScroll: true }); };
+      b.onclick = next; nm.onclick = next; nm.title = ''; b.setAttribute('aria-label', nm.firstChild.textContent + ' ' + A[id] + ' แตะเพื่อเปลี่ยน');
+    });
+  };
+
+  /* ----- งานและคะแนน: เรียงตามสิ่งที่ต้องทำ ----- */
+  var W = el('div'); W.id = 'u2w'; $('tWork').insertBefore(W, $('tWork').firstChild);
+  var bar = el('div', 'u2bar', '<button type="button" class="u2btn" data-b="add">เพิ่มงานหรือการสอบ</button><button type="button" class="u2btn g" data-b="sheet">ตารางคะแนนทั้งห้อง</button><button type="button" class="u2btn g" data-b="omr">ตรวจข้อสอบ</button>');
+  W.parentNode.insertBefore(bar, W);
+  $('tWork').appendChild(more('ดูแยกตามห้อง และรายชื่อคนที่ยังไม่ส่ง', [$('hAllCard')]));
+  bar.onclick = function (e) {
+    var b = e.target.closest('[data-b]'); if (!b || !confirmLeave()) return; var k = b.dataset.b;
+    if (k === 'sheet') { showTab('sheet'); load(); } else if (k === 'omr') xwOpen();
+    else medSheet('เพิ่มงานหรือการสอบ', SUB.code + ' ' + SUB.name, [{ ic: '📒', t: 'แบบฝึกหรืองาน', d: 'ให้นักเรียนส่งในแอป', fn: function () { openEx(null); } }, { ic: '📝', t: 'การสอบหรือกิจกรรม', d: 'กำหนดคะแนนและตัวชี้วัด', fn: function () { stItemEdit(null, 'ก่อนกลางภาค'); } }, { ic: '📐', t: 'โครงสร้างคะแนน', d: 'ดูทุกรายการของวิชานี้', fn: goSt }]);
+  };
+  var ACT = { q: 'ดูคิวตรวจ', ai: 'ยืนยันคะแนน', chk: 'ตรวจงาน', open: 'ดูงานที่ส่ง', part: 'ลงคะแนนต่อ', pub: 'ประกาศ', omr: 'ตรวจกระดาษ', none: 'เปิดดู', done: 'ดูคะแนน' };
+  function drawWork() {
+    var st = subStu(SUB), T = TODOS[SUB.id] || HOME || {}, G = { now: [], open: [], none: [], done: [] };
+    SUB.items.forEach(function (it) {
+      if (it.auto) return; var h = T[it.id] || {}, x = hStatN(it, h, st), k = x.k, due = h.due ? dueAt(h.due) : 0, w = x.w;
+      if (k === 'chk' && h.open && due > Date.now()) { k = 'open'; w = 'open'; }
+      var m = {}; (h.sub || []).forEach(function (i) { m[i] = 1; }); var nsub = st.filter(function (o) { return m[o.id]; }).length;
+      var t = k === 'open' ? 'ส่งแล้ว ' + nsub + ' จาก ' + st.length + ' คน' + (h.due ? ' · ปิดรับ ' + dueTxt(h.due) : ' · ไม่กำหนดวันปิดรับ') : k === 'none' ? 'เต็ม ' + it.full + (it.period ? ' · ' + it.period : '') : plain(x.x);
+      G[k === 'open' ? 'open' : k === 'none' ? 'none' : k === 'done' ? 'done' : 'now'].push('<div class="u2row"><span aria-hidden="true" style="font-size:24px;line-height:1">' + hIcon(it) + '</span><div class="n"><b>' + esc(it.name).replace(/_/g, '_<wbr>') + '</b><small>' + esc(t) + '</small></div><button type="button" class="u2btn' + (/^(q|ai|chk|part|pub|omr)$/.test(k) ? '' : ' g') + '" data-id="' + esc(it.id) + '" data-w="' + (w || '') + '">' + ACT[k] + '</button></div>');
+    });
+    var sec = function (t, L) { return L.length ? '<div class="u2sec"><h2>' + t + '</h2><div class="u2box">' + L.join('') + '</div></div>' : ''; };
+    W.innerHTML = sec('ต้องทำตอนนี้', G.now) + sec('กำลังรับงาน', G.open) + sec('ยังไม่เริ่ม', G.none) + sec('เสร็จแล้ว', G.done) || '<div class="u2empty">ยังไม่มีงานในวิชานี้</div>';
+  }
+  W.onclick = function (e) { var b = e.target.closest('[data-id]'); if (!b || !confirmLeave()) return; goItem(b.dataset.id, b.dataset.w || null); };
+  var rh0 = renderHome; renderHome = function () { rh0(); drawWork(); };
+
+  /* ----- งาน 1 ชิ้น: ชื่องาน + 4 ขั้น + ตัวเลือกเพิ่มเติม ----- */
+  (function () {
+    var t = $('tScore'), hd = t.querySelector('.ihead'), it = el('div', 'u2it', '<button type="button" class="u2back">‹ งานทั้งหมด</button><h2 id="u2in"></h2>');
+    hd.insertBefore(it, hd.firstChild); it.firstChild.onclick = function () { $('goHome').click(); };
+    var opt = el('div', 'u2opt'), lab = el('label', 'pl', 'เปลี่ยนไปงานอื่น'); lab.htmlFor = 'sItem';
+    opt.appendChild(lab); opt.appendChild($('sItem')); opt.appendChild(hd.querySelector('.tools')); opt.appendChild($('sAlt'));
+    t.appendChild(more('ตัวเลือกเพิ่มเติม', [opt]));
+  })();
+  var ri0 = renderInfo; renderInfo = function () { ri0(); var it = curItem(); if (it) $('u2in').innerHTML = esc(it.name).replace(/_/g, '_<wbr>'); };
+  var gi0 = goItem; goItem = function (id, w) { var it = SUB.items.filter(function (x) { return x.id === id; })[0]; $('u2in').innerHTML = it ? esc(it.name).replace(/_/g, '_<wbr>') : ''; gi0(id, w); };
+
+  /* ----- ปพ.5: 3 ขั้นต่อห้อง ----- */
+  var P = el('div'); P.id = 'u2p';
+  (function () { var t = $('tP5'), kids = [].slice.call(t.children); t.appendChild(P); t.appendChild(more('รายละเอียดทั้งหมด: สิ่งที่ต้องแก้ ข้อมูลรายวิชา และครูที่ปรึกษา', kids)); })();
+  function drawP5() {
+    if (TAB !== 'pp5' || !SUB) return; var r = ROOM, ok = P5 && P5SUB === SUB.id, R = ok && (P5R[SUB.id] || {})[r], S = R && !R.err ? p5RoomStat(SUB, r) : null;
+    if (!S) { P.innerHTML = '<div class="u2empty">' + (R && R.err ? 'โหลดข้อมูลห้องนี้ไม่สำเร็จ: ' + esc(R.err) : 'กำลังโหลด…') + '</div>'; return; }
+    var FL = p5FillOf(r), gp = p5Gaps(SUB, r, R.sess).filter(function (k) { return !(k in FL); }).length, RM = p5Rm(), n = S.st.filter(function (o) { return RM[o.id]; }).length;
+    var lo = S.low.filter(function (o) { return RM[o.id] !== 'มส'; }).length, ab = S.abs.filter(function (o, i, a) { return a.indexOf(o) === i && !RM[o.id]; }).length;
+    var num = function (id) { var m = ($(id) ? $(id).textContent : '').match(/ต้องแก้\s*(\d+)/); return m ? +m[1] : 0; }, red = num('p5Sum');
+    var box = [].filter.call($('p5rooms').children, function (x) { return x.dataset.room === r; })[0], rs = box ? box.querySelector('.rs').textContent : '', rk = /ต้องแก้\s*(\d+)/.exec(rs);
+    var row = function (i, done, t, d, act, lab, main) { return '<div class="u2row"><span class="u2num' + (done ? ' ok' : '') + '">' + i + '</span><div class="n"><b>' + t + '</b><small>' + esc(d) + '</small></div><button type="button" class="u2btn' + (main ? '' : ' g') + '" data-p="' + act + '">' + lab + '</button></div>'; };
+    var d1 = !gp, d2 = !lo && !ab;
+    P.innerHTML = '<div class="u2box">' + row(1, d1, 'ยืนยันคาบที่ไม่ได้เช็กชื่อ', gp ? 'เหลือ ' + gp + ' คาบ รวมวันหยุด' : 'ครบทุกคาบแล้ว', 'gap', gp ? 'ยืนยัน' : 'เปิดดู', !d1) +
+      row(2, d2, 'ตัดสินใจ ร และ มส', lo ? 'ขาดเกินร้อยละ 20 จำนวน ' + lo + ' คน ยังไม่ติ๊ก มส' : ab ? 'ขาดสอบ ' + ab + ' คน ยังไม่ติ๊ก ร' : n ? 'ติ๊กไว้แล้ว ' + n + ' คน' : 'ไม่มีคนที่ต้องตัดสินใจ', 'rm', 'เลือก', d1 && !d2) +
+      row(3, false, 'ดาวน์โหลด ปพ.5', 'ได้ไฟล์ Excel ตามแบบฟอร์มของโรงเรียน', 'dl', 'ดาวน์โหลด', d1 && d2) + '</div>' +
+      (red || rk ? '<div class="u2box" style="margin-top:14px"><div class="u2row"><span aria-hidden="true" style="font-size:24px;line-height:1">⚠️</span><div class="n"><b>ยังมีเรื่องที่ต้องดูก่อนส่ง</b><small>' + esc([red ? 'ต้องแก้ทั้งวิชา ' + red + ' ข้อ' : '', rk ? 'ห้อง ' + r + ' ' + rk[1] + ' ข้อ' : ''].filter(Boolean).join(' · ')) + '</small></div><button type="button" class="u2btn g" data-p="iss">ดู</button></div></div>' : '') +
+      '<div class="u2two"><div><b>🗂️ ทุกห้องพร้อมกัน</b><small>ดาวน์โหลดเป็นไฟล์เดียว</small><button type="button" class="u2btn g" data-p="all">ดาวน์โหลดทุกห้อง</button></div><div><b>🎓 กรอก SGS</b><small>คัดลอกคะแนนให้ Claude กรอก</small><button type="button" class="u2btn g" data-p="sgs">คัดลอกข้อมูล</button></div><div><b>🔍 ตรวจก่อนส่ง</b><small>ตามแบบตรวจของโรงเรียน</small><button type="button" class="u2btn g" data-p="chk">ตรวจ ปพ.5</button></div></div>';
+  }
+  P.onclick = function (e) {
+    var b = e.target.closest('[data-p]'); if (!b) return; var k = b.dataset.p, r = ROOM;
+    if (k === 'gap') p5GapOpen(r); else if (k === 'rm') p5RmOpen(r); else if (k === 'dl') pp5Run([r]); else if (k === 'all') $('pAll').click(); else if (k === 'sgs') $('pSgs').click(); else if (k === 'chk') $('pChk').click();
+    else { var d = P.nextElementSibling; d.open = true; P5IR = r; p5Issues(); $('p5Iss').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  };
+  var pf0 = pp5Fill; pp5Fill = function () { P5IR = ROOM; pf0(); drawP5(); };
+  var pi0 = p5Issues; p5Issues = function () { pi0(); drawP5(); };
 })();
 </script>

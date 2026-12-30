@@ -15,9 +15,12 @@
   function has(k) { try { return !!localStorage.getItem(k); } catch (e) { return false; } }
   function asset(fn, args) {
     if (!GH) return remote(fn, args, null);
-    if (window.SE_UI2 && fn === 'getPage' && args[0] === 'Admin' && args[1] !== 1)   // หน้าใหม่ (admin-new.html) = หน้าเดิม + ส่วนจัดหน้าใหม่ app/Ui2.html
-      return Promise.all([asset(fn, ['Admin', 1]), fetch('app/Ui2.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('โหลด Ui2.html ไม่สำเร็จ (' + r.status + ')'); return r.text(); })])
-        .then(function (x) { var i = x[0].lastIndexOf('</body>'); return x[0].slice(0, i) + x[1] + x[0].slice(i); });
+    if (window.SE_UI2 && fn === 'getPage' && args[1] !== 1) {   // หน้าใหม่ = หน้าเดิม + ส่วนจัดหน้า (ครู Ui2.html · นักเรียน Stu2.html)
+      var x2 = args[0] === 'Admin' ? 'Ui2.html' : 'Stu2.html';
+      return Promise.all([asset(fn, [args[0], 1]), fetch('app/' + x2, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('โหลด ' + x2 + ' ไม่สำเร็จ (' + r.status + ')'); return r.text(); })
+        .catch(function (e) { if (has(KP + args[0])) throw e; return ''; })])   // โหลดส่วนจัดหน้าไม่ได้และไม่มีของเก่าในเครื่อง → ใช้หน้าตาเดิม ยังส่งงานได้
+        .then(function (x) { var i = x[0].lastIndexOf('</body>'); return i < 0 ? x[0] : x[0].slice(0, i) + x[1] + x[0].slice(i); });
+    }
     var f = fn === 'getCore' ? 'core.js' : args[0] + '.html', k = fn === 'getCore' ? KC : KP + args[0];
     return fetch('app/' + f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('โหลด ' + f + ' ไม่สำเร็จ (' + r.status + ')'); return r.text(); })
       .then(function (t) { if (t.length < 20000) throw new Error('ไฟล์ ' + f + ' ไม่สมบูรณ์'); return t; })

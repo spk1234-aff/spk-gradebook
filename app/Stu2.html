@@ -1,0 +1,58 @@
+<!-- ================= หน้านักเรียนแบบใหม่ (ธ.ค. 2569) · วางทับ Index.html
+     จัดหน้าอย่างเดียว · ห้ามแตะการส่งงาน (sendBtn, buildPdf, upPdf, submitWork) · ผิดพลาดเมื่อไร กลับเป็นหน้าตาเดิมเอง ================= -->
+<style>
+body.s2{--top-h:62px}
+.s2 .topbar{background:#fff;border-bottom:1px solid var(--line)}.s2 .topbar .tt b{color:var(--navy);font-size:18px}.s2 .topbar .tt small{color:#55637a}
+.s2 .topbar .icon-btn{background:#eef2fb;color:#334155;width:42px;height:42px;border-radius:12px}.s2 .topbar .icon-btn .uico{color:inherit}.s2 .topbar .lg{box-shadow:none}
+.s2 .card,.s2 .subj,.s2 .item,.s2 .wli,.s2 .mdg{border:0;border-radius:18px;box-shadow:0 3px 0 #d3dcee}.s2 .item.dim{background:#fff}
+.s2 .bottom-nav button{border-radius:12px;min-height:50px;justify-content:center;font-size:13px;color:#475569}.s2 .bottom-nav button i{font-style:normal;font-size:22px;line-height:1.1}
+.s2 .bottom-nav button.on{background:var(--primary-soft);color:var(--primary)}
+/* หน้าแรก: ชื่อ → งานที่ต้องส่ง → รายวิชา */
+.s2 .hero{background:none;color:var(--ink);padding:2px 4px;margin-bottom:14px;border-radius:0}.s2 .hero::after{display:none}.s2 .hero .av{display:none}.s2 .hero .n{color:var(--navy);font-size:21px}.s2 .hero .m{opacity:1;color:#55637a;font-size:14.5px}
+.s2 .stats{margin:0 0 16px}.s2 .stats div{background:#fff;border-radius:16px;box-shadow:0 3px 0 #d3dcee}.s2 .stats b{color:var(--navy)}.s2 .stats span{color:#55637a;opacity:1;font-size:13px}
+.s2 .todo{border:0;border-radius:18px;box-shadow:0 3px 0 #d3dcee;padding:14px 16px 6px}.s2 .todo .th{color:var(--ink);font-size:19px;font-weight:500}.s2 .todo .th b{background:#b45309}
+.s2 .todo button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.s2 .todo .ti{grid-column:1;grid-row:1}.s2 .todo .td{grid-column:1;grid-row:2;justify-self:start;font-size:14px}.s2 .todo .tn{font-size:17px;overflow-wrap:anywhere}.s2 .todo .ts{font-size:14px;color:#55637a}
+.s2 .todo .go{grid-column:2;grid-row:1/3;font-size:0;background:var(--primary);border-radius:12px;min-height:46px;padding:0 18px;display:flex;align-items:center}.s2 .todo .go::after{content:"ส่งงาน";font-size:16px;font-weight:500;color:#fff;white-space:nowrap}
+.s2ok{background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;padding:18px;margin:0 0 14px;color:#166534;font-weight:500}
+/* หน้างาน: ส่งงานอยู่บนสุด */
+.s2 #vItem:not(.hidden){display:flex;flex-direction:column}.s2 #vItem>*{order:3}.s2 #vItem>.s2h{order:0}.s2 #vItem>.sum{order:1}.s2.can #vItem>.sum{order:2}.s2.can #vItem>#iSend{order:1}.s2:not(.can) #vItem>#iSend{order:2}
+.s2h{margin:2px 4px 14px;font-size:20px;font-weight:500;line-height:1.45;color:var(--navy)}
+.s2.can #vItem>.sum .rg{width:56px;height:56px}.s2.can #vItem>.sum .rg span{font-size:14px}.s2.can #vItem>.sum .big{font-size:26px}
+.s2 #iSend .card-title{font-size:20px}.s2n{display:flex;align-items:center;gap:10px;font-weight:500;font-size:16.5px;margin:16px 0 10px}.s2n i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.s2 .drop{padding:24px 12px;font-size:17px}.s2 .drop small{font-size:13.5px;color:#55637a}.s2 #sendBtn{margin-top:0;min-height:54px;font-size:18px;border-radius:14px}.s2 #sendBtn:disabled{background:#e2e8f0;color:#55637a;opacity:1}
+.s2 .okbox,.s2 .duebox{font-size:15.5px;border-radius:12px;padding:12px 14px}.s2 .thumbs button{width:32px;height:32px;line-height:32px;font-size:18px}
+.s2 .msg{font-size:16px}.s2 .wli .x b{overflow-wrap:anywhere}.s2 .wli .x small{font-size:14px}.s2 .item .n{overflow-wrap:anywhere}
+.s2 .wli .d.x{flex:none}
+@media (max-width:520px){.s2 .topbar .lg{display:none}.s2 .topbar .in{gap:7px}.s2 .topbar .icon-btn{width:40px;height:40px}}
+@media (max-width:359px){.s2 .todo button{grid-template-columns:minmax(0,1fr)}.s2 .todo .go{grid-column:1;grid-row:3;justify-content:center}}
+.s2 .fade{animation:none}
+@media (min-width:760px){.s2 .wrap,.s2 .topbar .in,.s2 .bottom-nav .in{max-width:760px}}
+.s2 :focus-visible{outline:3px solid #93b4ff;outline-offset:2px}
+</style>
+<script>
+(function () {
+  if (!window.SE_UI2) return;
+  var B = document.body;
+  try {
+    var EM = { home: '🏠', work: '📝', scores: '📊', media: '📚' };
+    $('bnav').querySelectorAll('[data-nav]').forEach(function (b) { var u = b.querySelector('.uico'), i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); i.textContent = EM[b.dataset.nav]; if (u) b.replaceChild(i, u); });
+    $('vHome').appendChild($('ntCard'));                          // แจ้งเตือนไปอยู่ท้ายหน้า ให้งานที่ต้องส่งขึ้นก่อน
+    $('vScores').insertBefore($('hStats'), $('subjects2'));       // ตัวเลขสรุปไปอยู่หน้าคะแนน
+    var lab = $('sendForm').querySelector('.drop'), n = function (k, t) { var d = document.createElement('div'); d.className = 's2n'; d.innerHTML = '<i>' + k + '</i><span>' + t + '</span>'; return d; };
+    lab.parentNode.insertBefore(n(1, 'ถ่ายรูปหรือเลือกไฟล์'), lab); $('sendBtn').parentNode.insertBefore(n(2, 'ตรวจจำนวนหน้า แล้วกดส่งงาน'), $('sendBtn'));
+    var ok = document.createElement('div'); ok.className = 's2ok hidden'; ok.textContent = 'ไม่มีงานที่ต้องส่งตอนนี้'; $('todo').parentNode.insertBefore(ok, $('todo').nextSibling);
+    var safe = function (f) { try { f(); } catch (e) { B.classList.remove('s2'); } };
+    /* เฝ้าดูผลหลังหน้าเดิมวาดเสร็จเท่านั้น ไม่ครอบฟังก์ชันส่งงาน */
+    new MutationObserver(function () { safe(function () { ok.classList.toggle('hidden', !!$('todo').firstChild); }); }).observe($('todo'), { childList: true });
+    new MutationObserver(function () { safe(function () { B.classList.toggle('can', !$('sendForm').classList.contains('hidden')); }); }).observe($('sendForm'), { attributes: true, attributeFilter: ['class'] });
+    B.classList.toggle('can', !$('sendForm').classList.contains('hidden'));
+    var h = document.createElement('h2'); h.className = 's2h'; $('vItem').insertBefore(h, $('vItem').firstChild);
+    var esc2 = function (t) { return esc(t).replace(/_/g, '_<wbr>'); };                       // ชื่องานยาว: ขึ้นบรรทัดใหม่หลัง _ ไม่ขาดกลางคำ
+    new MutationObserver(function () { safe(function () { if (VIEW === 'item' && I && h._t !== I.name) { h._t = I.name; h.innerHTML = esc2(I.name); } }); }).observe($('barTitle'), { childList: true });
+    var names = function () { safe(function () { ['#todo .tn', '#wList .x b', '#sItems .n'].forEach(function (q) { [].forEach.call(document.querySelectorAll(q), function (b) { if (/_/.test(b.textContent) && !b.querySelector('wbr')) b.innerHTML = esc2(b.textContent); }); }); }); };
+    ['todo', 'wList', 'sItems'].forEach(function (k) { new MutationObserver(names).observe($(k), { childList: true }); });
+    B.classList.add('s2');
+  } catch (e) { B.classList.remove('s2'); if (window.console) console.warn('หน้าใหม่ใช้ไม่ได้ ใช้หน้าตาเดิม', e); }
+})();
+</script>
