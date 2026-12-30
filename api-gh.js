@@ -11,10 +11,13 @@
   var boot = null, coreP = null, auth = null, db = null, coreRan = null;   // coreRan = โค้ดระบบที่กำลังทำงานอยู่ในหน้านี้
 
   /* โค้ดหน้าเว็บ/ระบบ: SE_GH → ไฟล์ใน app/ บน GitHub Pages · ครั้งแรกที่ยังไม่มีในเครื่องแล้วโหลดไม่ได้ → ใช้ชุดสำรองจาก Apps Script */
-  var GH = !!window.SE_GH, KP = GH ? 'gh_gb_page_' : 'gb_page_', KC = GH ? 'gh_se_core' : 'se_core';
+  var GH = !!window.SE_GH, KP = GH ? (window.SE_UI2 ? 'gh2_gb_page_' : 'gh_gb_page_') : 'gb_page_', KC = GH ? 'gh_se_core' : 'se_core';
   function has(k) { try { return !!localStorage.getItem(k); } catch (e) { return false; } }
   function asset(fn, args) {
     if (!GH) return remote(fn, args, null);
+    if (window.SE_UI2 && fn === 'getPage' && args[0] === 'Admin' && args[1] !== 1)   // หน้าใหม่ (admin-new.html) = หน้าเดิม + ส่วนจัดหน้าใหม่ app/Ui2.html
+      return Promise.all([asset(fn, ['Admin', 1]), fetch('app/Ui2.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('โหลด Ui2.html ไม่สำเร็จ (' + r.status + ')'); return r.text(); })])
+        .then(function (x) { var i = x[0].lastIndexOf('</body>'); return x[0].slice(0, i) + x[1] + x[0].slice(i); });
     var f = fn === 'getCore' ? 'core.js' : args[0] + '.html', k = fn === 'getCore' ? KC : KP + args[0];
     return fetch('app/' + f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('โหลด ' + f + ' ไม่สำเร็จ (' + r.status + ')'); return r.text(); })
       .then(function (t) { if (t.length < 20000) throw new Error('ไฟล์ ' + f + ' ไม่สมบูรณ์'); return t; })

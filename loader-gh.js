@@ -1,7 +1,7 @@
 /* โหลดหน้าเว็บ — เปิดครั้งต่อไปแสดงทันทีจากแคช
    SE_GH = 1 (ตั้งใน html): อ่านจากโฟลเดอร์ app/ บน GitHub (สร้างด้วย build.py ใน repo sirearth-src) · ไม่ตั้ง: อ่านจาก Google Apps Script แบบเดิม */
 (function () {
-  var me = document.currentScript, page = me.getAttribute('data-page'), key = (window.SE_GH ? 'gh_' : '') + 'gb_page_' + page, shown = false;
+  var me = document.currentScript, page = me.getAttribute('data-page'), key = (window.SE_GH ? (window.SE_UI2 ? 'gh2_' : 'gh_') : '') + 'gb_page_' + page, shown = false;
   /* ชุดหน้าตา 2026-12 (การ์ดและปุ่มนูนมีเงาล่าง ชุดเดียวกับปลูกเงิน): ใส่ทับสไตล์ของหน้าที่โหลดมาจาก Apps Script · ไม่ต้องการแล้วให้ลบ THEME และบรรทัด seTheme */
   var THEME = "body{background:linear-gradient(180deg,#e6edff 0,var(--bg) 280px) no-repeat,var(--bg)}.card{border-radius:20px;box-shadow:0 3px 0 #d3dcee,0 14px 26px -22px rgba(30,58,138,.5)}.stu{border-radius:16px;box-shadow:0 2px 0 #d9e1ef}.primary,.save button{border-radius:14px;box-shadow:0 3px 0 #153aa3;transition:transform .08s}.rooms button,.tools button,.st button{box-shadow:0 2px 0 #d3dcee;transition:transform .08s}.rooms button.on{box-shadow:0 2px 0 #153aa3}.icon-btn{box-shadow:0 2px 0 rgba(0,0,0,.2);transition:transform .08s}.primary:active,.save button:active,.rooms button:active,.tools button:active,.st button:active,.icon-btn:active{transform:translateY(2px);box-shadow:none}.bottom-nav{border-top:0;box-shadow:0 -3px 0 #d3dcee,0 -12px 26px -18px rgba(30,58,138,.55)}.bottom-nav button{border-radius:14px}.bottom-nav button.on{background:var(--primary-soft);box-shadow:inset 0 -3px 0 #c3d3fb}input[type=password],input[type=date],input.tx,select{border-radius:12px}";
   function fix(h) {
@@ -45,7 +45,7 @@
   function when(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
   var cached = null; try { cached = localStorage.getItem(key); } catch (e) {}
   var t0 = Date.now();
-  if (window.SE_GH && !/-test/.test(location.pathname)) try { localStorage.removeItem('gb_page_' + page); if (page === 'Admin') localStorage.removeItem('se_core'); } catch (e) {}   // ล้างแคชชุดเดิมจาก Apps Script
+  if (window.SE_GH && !/-(test|new)/.test(location.pathname)) try { localStorage.removeItem('gb_page_' + page); if (page === 'Admin') localStorage.removeItem('se_core'); } catch (e) {}   // ล้างแคชชุดเดิมจาก Apps Script
   google.script.run.withSuccessHandler(function (h) {
     try { localStorage.setItem(key, h); } catch (e) {}
     if (!shown) when(function () { show(h); });

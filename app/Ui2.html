@@ -1,0 +1,264 @@
+<!-- ================= หน้าใหม่ (ธ.ค. 2569) · เมนู 6 หมวดแบบ SPK Pro · วางทับหน้าเดิมเฉพาะเมื่อเปิดผ่าน admin-new.html
+     แก้เฉพาะการจัดหน้าและทางเข้าเมนู · ไม่มีการคิดคะแนนหรือบันทึกคะแนนในไฟล์นี้ ================= -->
+<style>
+body.u2{--top-h:64px!important}
+.u2 .utabs,.u2 #uBell,.u2 #uMgB,.u2 #uCmdB,.u2 #logout,.u2 #chpw,.u2 .topbar .lg{display:none!important}
+.u2 .topbar{background:#fff;border-bottom:1px solid var(--line)}
+.u2 .topbar .tt b{font-size:22px;color:var(--navy);line-height:1.25}
+.u2 .topbar .tt small{font-size:13.5px;color:#55637a}
+.u2 .topbar .icon-btn{background:#eef2fb;color:#334155;box-shadow:none;width:42px;height:42px}
+.u2 .topbar .icon-btn .uico{color:inherit}.u2 .topbar .icon-btn:hover{background:var(--primary-soft)}
+.u2 .usync,.u2 .usync.wait{background:#eef2fb;color:#334155}.u2 .usync.ok{background:var(--oksoft);color:#166534}.u2 .usync.off{background:#ffd966;color:#3a2b05}
+.u2find{flex:none;min-height:42px;padding:0 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#334155;font-size:15px;white-space:nowrap}
+.u2find:hover{background:var(--stripe)}
+body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!important}
+@media (max-width:699px){.u2find .t{display:none}.u2find{width:42px;padding:0}.u2 .topbar .tt b{font-size:19px}}
+/* เมนูซ้าย (จอกว้าง) */
+.u2side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:899;background:#fff;border-right:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top,0px)) 14px 16px;display:none;flex-direction:column;gap:4px;overflow-y:auto}
+.u2side .bn{padding:0 10px 14px}.u2side .bn b{display:block;font-size:20px;color:var(--navy);line-height:1.3}.u2side .bn small{font-size:14px;color:#55637a}
+.u2side button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:none;font-size:17px;color:#334155;text-align:left;white-space:nowrap}
+.u2side button i{font-style:normal;width:28px;font-size:21px;line-height:1;text-align:center;flex:none}
+.u2side button:hover{background:var(--stripe)}.u2side button.on{background:var(--primary-soft);color:var(--primary);font-weight:500}
+.u2side .ft{margin-top:auto;padding:12px 10px 0;font-size:13px;line-height:1.6;color:#55637a}.u2side .ft a{color:var(--primary)}
+/* เมนูล่าง (มือถือและ iPad แนวตั้ง) */
+.u2 .bottom-nav{display:none!important}
+.u2nav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:flex}
+.u2nav button{flex:1 1 0;min-width:0;min-height:50px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:#475569;white-space:nowrap;padding:2px}
+.u2nav button i{font-style:normal;font-size:22px;line-height:1.1}.u2nav button.on{color:var(--primary);font-weight:500;background:var(--primary-soft)}
+.u2 .save{bottom:calc(63px + env(safe-area-inset-bottom,0px))!important}
+.u2 .shsave{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+@media (min-width:1000px){
+  body.u2{padding-left:236px}
+  .u2side{display:flex}.u2nav{display:none}
+  .u2 .topbar{left:236px;padding-left:28px;padding-right:28px}
+  .u2 .topbar .in,.u2 .wrap,body.u2[data-tab] .wrap,body.u2[data-tab] .topbar .in{max-width:1040px;margin:0 auto}
+  .u2 .wrap{padding:22px 28px 110px}
+  body.u2[data-tab] .topbar .in{max-width:984px}
+  .u2 .save{left:236px;bottom:0!important}.u2 .save .in{max-width:984px}.u2 .shsave{bottom:12px}
+}
+/* หน้าวันนี้ */
+.u2 #tHome>*:not(#u2h){display:none!important}
+.u2sec{margin:0 0 26px}.u2sec>h2{margin:0 0 10px;font-size:19px;font-weight:500;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.u2sec>h2 small{font-weight:400;font-size:14px;color:#55637a}
+.u2box{background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;overflow:hidden}
+.u2row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 18px;border-bottom:1px solid var(--line)}.u2row:last-child{border-bottom:0}
+.u2row .tm{width:112px;color:#55637a;font-variant-numeric:tabular-nums;white-space:nowrap}.u2row .n{flex:1 1 190px;min-width:0}.u2row .n b{display:block;font-size:18px;font-weight:500;line-height:1.4}.u2row .n small{display:block;font-size:14.5px;color:#55637a}
+.u2row .ok{color:#166534}.u2row .nowt{color:#b45309;font-weight:500}
+.u2btn{min-height:46px;padding:0 22px;border-radius:12px;border:1px solid var(--primary);background:var(--primary);color:#fff;font-weight:500;font-size:16px;white-space:nowrap}
+.u2btn.g{background:#fff;color:#334155;border-color:#cbd5e1}
+@media (max-width:699px){.u2row{flex-wrap:nowrap;padding:12px 14px;gap:10px}.u2row .tm{width:auto;font-size:14.5px;order:0}.u2row .n{flex:1 1 0}.u2row.sl{display:grid;grid-template-columns:minmax(0,1fr) auto}.u2row.sl .tm{grid-column:1;grid-row:1}.u2row.sl .n{grid-column:1;grid-row:2}.u2row.sl .u2btn{grid-column:2;grid-row:1/3}.u2btn{padding:0 16px}}
+.u2cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,196px),1fr));gap:14px}
+@media (max-width:999px){.u2cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.u2card{border:0;text-align:left;background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;padding:16px 18px;display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ink)}
+.u2card.on{outline:2px solid var(--primary)}
+.u2card .a{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:30px;font-weight:600;line-height:1.25;white-space:nowrap}.u2card .a i{font-style:normal;font-size:28px;line-height:1}
+.u2card b{font-size:17px;font-weight:500}.u2card small{font-size:14.5px;color:#55637a;overflow-wrap:anywhere}
+@media (max-width:699px){.u2cards{gap:10px}.u2card{padding:14px 16px}.u2card .a{font-size:26px}}
+.u2list{margin-top:14px}
+.u2empty{background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;padding:20px 18px;color:#55637a}
+/* ตั้งค่า */
+.u2 #tMg.menu .p5top,.u2 #mgMenu{display:none!important}
+.u2 #tMg:not(.menu) #u2s,.u2 #tMg.menu .u2mgb{display:none}
+.u2tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:14px}
+.u2tile{border:0;background:#fff;border-radius:18px;box-shadow:0 3px 0 #d3dcee;min-height:84px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);min-width:0}
+.u2tile>i{font-style:normal;font-size:28px;line-height:1;flex:none}.u2tile>span{min-width:0;flex:1}.u2tile b{display:block;font-weight:500;font-size:16.5px;line-height:1.4}.u2tile small{display:block;font-size:14px;color:#55637a;line-height:1.45}
+.u2tile:hover,.u2card:hover{background:#fbfcff}
+@media (max-width:699px){.u2tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.u2tile{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}}
+@media (min-width:1000px){.u2 .mob{display:none!important}}
+.u2seg{display:inline-flex;flex-wrap:wrap;gap:8px}.u2seg button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;font-size:15px;color:#334155}.u2seg button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.u2 .rmbar [data-rv=att]{display:none}.u2[data-tab=att] .rmbar{display:none}
+.u2back{border:0;background:none;color:var(--primary);font-size:15.5px;padding:6px 2px;margin:0 0 8px;min-height:40px}
+/* ปุ่มยาวบนมือถือให้ขึ้นบรรทัดใหม่ แทนการล้นจอ */
+@media (max-width:699px){.u2 .exf .btns{flex-wrap:wrap}.u2 .exf .btns button{flex:1 1 100%;min-width:0}.u2cmd .usug small+small{display:none}.u2cmd .usug button small{white-space:normal;text-align:right}}
+@media (max-width:379px){.u2tiles{grid-template-columns:minmax(0,1fr)}.u2tile{flex-direction:row;align-items:center}}
+.u2 #tMg>.p5top h3,.u2 #tMg>.p5top .pnote{display:none}.u2 #tMg>.p5top{padding:10px 14px 14px;margin-bottom:10px}
+/* ค้นหา */
+.u2cmd{position:fixed;inset:0;z-index:2900;background:rgba(15,23,42,.45);display:flex;justify-content:center;align-items:flex-start;padding:calc(12vh) 14px 14px}
+.u2cmd .bx{width:100%;max-width:600px;background:#fff;border-radius:18px;padding:16px;min-height:150px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.u2cmd .bx .hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:18px;font-weight:500}
+.u2cmd .ucmd{margin:0}.u2cmd .usug{position:static;box-shadow:none;margin-top:8px}
+.u2 :focus-visible{outline:3px solid #93b4ff;outline-offset:2px}
+</style>
+<script>
+(function () {
+  if (!window.SE_UI2) return;
+  var B = document.body, OLD = 'admin.html';
+  var NAV = [['home', '🏠', 'วันนี้'], ['att', '✅', 'เช็กชื่อ'], ['work', '📝', 'งานและคะแนน'], ['pp5', '📄', 'ปพ.5 และ SGS'], ['med', '📚', 'คลังสื่อ'], ['mg', '⚙️', 'ตั้งค่า']];
+  var NAVM = [['home', '🏠', 'วันนี้'], ['att', '✅', 'เช็กชื่อ'], ['work', '📝', 'งาน'], ['pp5', '📄', 'ปพ.5'], ['mg', '☰', 'เมนู']];
+  var OF = { home: 'home', att: 'att', work: 'work', score: 'work', sheet: 'work', sum: 'work', pp5: 'pp5', med: 'med', mg: 'mg', st: 'mg' };
+  var NAME = { home: 'วันนี้', att: 'เช็กชื่อ', work: 'งานและคะแนน', score: 'งานและคะแนน', sheet: 'ตารางคะแนน', sum: 'คะแนนรายคน', pp5: 'ปพ.5 และ SGS', med: 'คลังสื่อ', mg: 'ตั้งค่า', st: 'โครงสร้างคะแนน' };
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function wide() { return matchMedia('(min-width:1000px)').matches; }
+  function go(t) { if (!confirmLeave()) return false; if (t === 'mg') MGV = 'menu'; showTab(t); load(); return true; }
+  function pick(s) { if (s !== SUB) selSub(s); }
+
+  /* ----- เมนู ----- */
+  var side = el('nav', 'u2side'), bot = el('nav', 'u2nav');
+  side.setAttribute('aria-label', 'เมนูหลัก'); bot.setAttribute('aria-label', 'เมนูหลัก');
+  side.innerHTML = '<div class="bn"><b>Sir\'Earth Class</b><small id="u2who"></small></div>' + NAV.map(function (n) { return '<button type="button" data-u2="' + n[0] + '"><i aria-hidden="true">' + n[1] + '</i><span>' + n[2] + '</span></button>'; }).join('') +
+    '<div class="ft">หน้าใหม่ (ทดสอบ) ใช้ข้อมูลจริง<br><a href="' + OLD + '" target="_self">เปิดหน้าเดิม</a></div>';
+  bot.innerHTML = NAVM.map(function (n) { return '<button type="button" data-u2="' + n[0] + '"><i aria-hidden="true">' + n[1] + '</i><span>' + n[2] + '</span></button>'; }).join('');
+  $('vMain').appendChild(side); $('vMain').appendChild(bot);
+  [side, bot].forEach(function (n) { n.onclick = function (e) { var b = e.target.closest('[data-u2]'); if (b) go(b.dataset.u2); }; });
+  var find = el('button', 'u2find auth-only', '<span aria-hidden="true">🔍</span><span class="t"> ค้นหานักเรียนหรือเมนู</span>');
+  find.type = 'button'; find.setAttribute('aria-label', 'ค้นหานักเรียนหรือเมนู'); find.onclick = function () { cmdFocus(); };
+  document.querySelector('.topbar .in').insertBefore(find, $('uSync'));
+  var TT = document.querySelector('.topbar .tt b'), TS = $('tSubT'), TT0 = TT.textContent, TS0 = TS.textContent;
+  function title() {
+    TT.textContent = NAME[TAB] || 'Sir\'Earth Class';
+    var d = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    TS.textContent = TAB === 'home' || !SUB ? d : TAB === 'mg' ? 'ภาคเรียน ' + (MGT || SUB.term) : TAB === 'med' ? 'ไฟล์สอน ข้อสอบ และเฉลย' : SUB.code + ' ' + SUB.name + (/^(att|sheet|sum|score)$/.test(TAB) ? ' · ' + ROOM : '');
+  }
+
+  var show0 = showTab;
+  showTab = function (t) {
+    show0(t); B.classList.add('u2'); title();
+    document.querySelectorAll('[data-u2]').forEach(function (b) { var on = b.dataset.u2 === OF[TAB] || (b.parentNode === bot && TAB === 'med' && b.dataset.u2 === 'mg'); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    back.classList.toggle('hidden', !/^(sheet|sum|st)$/.test(TAB)); back.textContent = TAB === 'st' ? '‹ กลับหน้าตั้งค่า' : '‹ กลับหน้างานและคะแนน';
+  };
+  var rr0 = renderRooms; renderRooms = function () { rr0(); if (B.classList.contains('u2')) title(); };
+  var lo0 = logout; logout = function () { lo0(); B.classList.remove('u2'); TT.textContent = TT0; TS.textContent = TS0; };
+  var back = el('button', 'u2back hidden'); back.type = 'button'; back.onclick = function () { go(TAB === 'st' ? 'mg' : 'work'); };
+  $('rmBar').parentNode.insertBefore(back, $('rmBar'));
+  $('goHome').innerHTML = ic('left') + ' งานทั้งหมด'; $('goHome').onclick = function () { go('work'); };
+
+  /* งานและคะแนน: ทางเข้าที่เคยอยู่หน้าแรกและเมนูห้องเรียน */
+  (function () {
+    var bar = document.querySelector('#tWork .uwbar');
+    [['▦ ตารางคะแนนทั้งห้อง', function () { go('sheet'); }], ['ตรวจข้อสอบ', function () { if (confirmLeave()) xwOpen(); }]].forEach(function (x) { var b = el('button', 'ubtn', x[0]); b.type = 'button'; b.onclick = x[1]; bar.appendChild(b); });
+    bar.style.flexWrap = 'wrap';
+  })();
+
+  /* ----- ค้นหา: ใช้ช่อง "พิมพ์สั่ง" เดิม แต่เปิดเป็นหน้าต่างได้ทุกหน้า ----- */
+  var cbox = el('div', 'u2cmd hidden', '<div class="bx" role="dialog" aria-label="ค้นหา"><div class="hd"><span>ค้นหานักเรียนหรือเมนู</span><button type="button" class="ubtn" data-x="1">ปิด</button></div></div>');
+  B.appendChild(cbox); cbox.firstChild.appendChild(document.querySelector('.ucmd'));
+  $('cmdI').placeholder = 'เช่น ชื่อนักเรียน · เช็กชื่อ 5/2 · คะแนน แบบฝึก 5/2';
+  function cclose() { cbox.classList.add('hidden'); $('cmdI').value = ''; $('cmdS').classList.add('hidden'); }
+  cbox.addEventListener('click', function (e) { if (e.target === cbox || e.target.closest('[data-x]')) cclose(); });
+  cbox.addEventListener('keydown', function (e) { if (e.key === 'Escape') cclose(); });
+  cmdFocus = function () { cbox.classList.remove('hidden'); $('cmdI').focus(); };
+  var cr0 = cmdRun; cmdRun = function (i) { var x = CSL[i == null ? CSI : i]; if (!x || !x.run) return; cbox.classList.add('hidden'); cr0(i); };
+
+  /* ----- หน้าวันนี้ ----- */
+  var H = el('div'); H.id = 'u2h';
+  H.innerHTML = '<div class="u2sec"><h2>คาบสอน</h2><div id="u2t"></div></div><div class="u2sec"><h2>สิ่งที่ต้องทำ</h2><div id="u2a"><div class="u2empty">กำลังโหลด…</div></div><div id="u2l" class="u2list hidden"></div></div>';
+  $('tHome').appendChild(H);
+  var TD = [];
+  function tmin(p, k) { return (PT[p] || ['', ''])[k]; }
+  function drawToday() {
+    TD = todaySlots(); var now = hm(new Date()), has = curTermSubs().some(function (s) { return Object.keys(s.slots || {}).length; });
+    $('u2t').innerHTML = !TD.length ? '<div class="u2empty">' + (has ? 'วันนี้ไม่มีคาบสอน' : 'ยังไม่มีตารางสอน ดึงได้ที่ ตั้งค่า > SPK Pro') + '</div>' : '<div class="u2box">' + TD.map(function (x, k) {
+      var a = tmin(x.p, 0), b = tmin(x.p + x.len - 1, 1), nowOn = a && a <= now && b > now;
+      return '<div class="u2row sl"><div class="tm">' + (a ? a + '–' + b : 'คาบ ' + x.p) + '</div><div class="n"><b>' + esc(x.r) + (nowOn ? ' <span class="nowt">กำลังสอน</span>' : '') + '</b><small>' + esc(x.s.code + ' ' + x.s.name) + '</small><small id="u2c' + k + '"></small></div><button type="button" class="u2btn" id="u2b' + k + '" data-k="' + k + '">เช็กชื่อ</button></div>';
+    }).join('') + '</div>';
+    TD.forEach(function (x, k) {
+      callP('adminSessions', [TOK, x.s.id, x.r]).then(function (S) {
+        if (TD[k] !== x) return; var s = (S || []).filter(function (z) { return z.date === today() && z.p === x.p; })[0], c = $('u2c' + k), b = $('u2b' + k); if (!c || !s) return;
+        var n = (x.s.students[x.r] || []).length;
+        c.className = 'ok'; c.textContent = 'เช็กชื่อแล้ว ขาด ' + s.absent.length + ' ลา ' + s.leave.length + ' สาย ' + s.late.length + ' จาก\u00a0' + n + '\u00a0คน'; b.className = 'u2btn g'; b.textContent = 'แก้ไข';
+      }).catch(function () {});
+    });
+  }
+  $('u2t').onclick = function (e) {
+    var b = e.target.closest('[data-k]'); if (!b || !confirmLeave()) return; var x = TD[+b.dataset.k]; if (!x) return;
+    pick(x.s); ROOM = x.r; renderRooms(); $('aDate').value = today(); $('aP').innerHTML = '<option value="' + x.p + '">' + x.p + '</option>'; $('aP').value = String(x.p); showTab('att'); load();
+  };
+
+  var CARD = {}, OPENC = '', GAPS = null, seq = 0;
+  function build(subs) {   // จัดกลุ่มด้วยเงื่อนไขสถานะเดิม (hStatN) ไม่คิดคะแนน
+    var now = Date.now(), C = { chk: [], open: [], fin: [] };
+    subs.forEach(function (s) {
+      var st = subStu(s), T = TODOS[s.id] || {};
+      s.items.forEach(function (it) {
+        if (it.auto) return; var h = T[it.id] || {}, x = hStatN(it, h, st), due = h.due ? dueAt(h.due) : 0, sc = {}, sub = {};
+        (h.sc || []).forEach(function (i) { sc[i] = 1; }); (h.sub || []).forEach(function (i) { sub[i] = 1; });
+        var nsub = st.filter(function (o) { return sub[o.id]; }).length, wait = st.filter(function (o) { return sub[o.id] && !sc[o.id]; }).length;
+        var o = { s: s, it: it, x: x, n: st.length, sub: nsub, wait: wait, due: h.due || '' };
+        if (h.open && (!due || due > now)) C.open.push(o);
+        if (/^(q|ai|chk|omr)$/.test(x.k)) C.chk.push(o); else if (/^(part|pub)$/.test(x.k)) C.fin.push(o);
+      });
+    });
+    C.open.sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : 1; });
+    C.chk.sort(function (a, b) { return b.wait - a.wait; });
+    return C;
+  }
+  function dshort(d) { return thaiDate(String(d).slice(0, 10)).split(' ').slice(0, 2).join('\u00a0') + '\u00a0' + String(d).slice(11, 16) + '\u00a0น.'; }
+  function drawCards() {
+    var C = CARD, L = [], one = function (a) { return a.length === 1 ? a[0].s.code + ' ' + a[0].it.name : a.length + ' รายการ'; };
+    var wait = (C.chk || []).reduce(function (a, o) { return a + o.wait; }, 0);
+    if (C.chk && C.chk.length) L.push(['chk', '#b45309', wait ? wait + ' คน' : C.chk.length + ' งาน', '📥', 'งานรอตรวจ', one(C.chk)]);
+    if (C.open && C.open.length) { var d = C.open.filter(function (o) { return o.due; })[0]; L.push(['open', '#1d4ed8', C.open.length + ' งาน', '📤', 'กำลังรับงาน', d ? 'ปิดรับ ' + dshort(d.due) : one(C.open)]); }
+    if (C.fin && C.fin.length) L.push(['fin', '#6d28d9', C.fin.length + ' งาน', '📝', 'รอลงคะแนน', 'หรือยังไม่ประกาศ']);
+    if (GAPS && GAPS.length) L.push(['gap', '#334155', GAPS.reduce(function (a, g) { return a + g.n; }, 0) + ' คาบ', '🗓️', 'ยังไม่มีการเช็กชื่อ', 'ยืนยันก่อนทำ ปพ.5']);
+    if (BAKW) L.push(['bak', '#b91c1c', 'สำรอง', '☁️', BAKW, 'เปิดหน้าตั้งค่า']);
+    $('u2a').innerHTML = L.length ? '<div class="u2cards">' + L.map(function (c) { return '<button type="button" class="u2card' + (OPENC === c[0] ? ' on' : '') + '" data-c="' + c[0] + '"' + (c[0] === 'bak' ? '' : ' aria-expanded="' + (OPENC === c[0]) + '"') + '><span class="a" style="color:' + c[1] + '"><span>' + esc(c[2]) + '</span><i aria-hidden="true">' + c[3] + '</i></span><b>' + esc(c[4]) + '</b><small>' + esc(c[5]) + '</small></button>'; }).join('') + '</div>' : '<div class="u2empty">ไม่มีงานค้าง</div>';
+    if (OPENC && !L.some(function (c) { return c[0] === OPENC; })) OPENC = '';
+    drawList();
+  }
+  function drawList() {
+    var b = $('u2l'), k = OPENC; b.classList.toggle('hidden', !k); if (!k) { b.innerHTML = ''; return; }
+    if (k === 'gap') { b.innerHTML = '<div class="u2box">' + GAPS.map(function (g, i) { return '<div class="u2row"><div class="n"><b>' + esc(g.r) + '</b><small>' + esc(g.s.code) + ' · ยังไม่เช็กชื่อ ' + g.n + ' คาบ</small></div><button type="button" class="u2btn g" data-g="' + i + '">ยืนยัน</button></div>'; }).join('') + '</div>'; return; }
+    var act = { chk: 'ตรวจงาน', open: 'ดูงานที่ส่ง', fin: 'เปิดดู' }[k];
+    b.innerHTML = '<div class="u2box">' + CARD[k].map(function (o, i) {
+      var t = k === 'open' ? 'ส่งแล้ว ' + o.sub + ' จาก ' + o.n + ' คน' + (o.due ? ' · ปิดรับ ' + dshort(o.due) : ' · ไม่กำหนดวันปิดรับ') : o.x.x.replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, '');
+      return '<div class="u2row"><div class="n"><b>' + hIcon(o.it) + ' ' + esc(o.it.name) + '</b><small>' + esc(o.s.code) + ' · ' + esc(t) + '</small></div><button type="button" class="u2btn' + (k === 'chk' ? '' : ' g') + '" data-i="' + i + '">' + act + '</button></div>';
+    }).join('') + '</div>';
+  }
+  $('u2a').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; if (b.dataset.c === 'bak') { go('mg'); return; } OPENC = OPENC === b.dataset.c ? '' : b.dataset.c; drawCards(); };
+  $('u2l').onclick = function (e) {
+    var g = e.target.closest('[data-g]'), i = e.target.closest('[data-i]'); if (!g && !i) return; if (!confirmLeave()) return;
+    if (g) { var x = GAPS[+g.dataset.g]; pick(x.s); ROOM = x.r; renderRooms(); showTab('pp5'); load(); p5Load(function () { p5GapOpen(x.r); }); return; }
+    var o = CARD[OPENC][+i.dataset.i]; pick(o.s); goItem(o.it.id, OPENC === 'open' ? 'open' : o.x.w);
+  };
+  function loadGaps(subs) {   // นับคาบตามตารางสอนที่ยังไม่เช็กชื่อและยังไม่ยืนยัน (ใช้ p5Gaps ตัวเดียวกับหน้า ปพ.5) · อ่านอย่างเดียว
+    var my = ++seq;
+    Promise.all(subs.map(function (s) {
+      return Promise.all([callP('adminPp5Get', [TOK, s.id]), Promise.all(s.rooms.map(function (r) { return callP('adminSessions', [TOK, s.id, r]); }))]).then(function (v) {
+        return s.rooms.map(function (r, k) {
+          var keep = P5, ks; P5 = v[0]; try { ks = p5Gaps(s, r, v[1][k] || []); } finally { P5 = keep; }
+          var F = p5FillOf(r, v[0]); return { s: s, r: r, n: ks.filter(function (x) { return F[x] === undefined; }).length };
+        });
+      });
+    })).then(function (A) { if (my !== seq) return; GAPS = [].concat.apply([], A).filter(function (g) { return g.n; }); if (TAB === 'home') drawCards(); }).catch(function () {});
+  }
+  var ra0 = renderAlerts;
+  renderAlerts = function (subs) { ra0(subs); CARD = build(subs); drawCards(); };
+  var bk0 = bakRow; bakRow = function () { bk0(); if (CARD.chk) drawCards(); };
+  var lh0 = loadHome;
+  loadHome = function () { lh0(); if (TAB === 'home') { drawToday(); loadGaps(curTermSubs()); } };
+
+  /* ----- ตั้งค่า ----- */
+  var S = el('div'); S.id = 'u2s'; $('tMg').insertBefore(S, $('tMg').firstChild);
+  function tile(k, i, t, d, c) { return '<button type="button" class="u2tile' + (c ? ' ' + c : '') + '" data-s="' + k + '"><i aria-hidden="true">' + i + '</i><span><b>' + t + '</b><small>' + d + '</small></span></button>'; }
+  function drawSet() {
+    var subs = curTermSubs(); if (SUB && subs.indexOf(SUB) < 0) subs = subs.concat([SUB]);
+    S.innerHTML = '<div class="u2sec mob"><div class="u2tiles">' + tile('med', '📚', 'คลังสื่อ', 'ไฟล์สอนและข้อสอบ') + tile('sheet', '📊', 'ตารางคะแนน', 'ดูทั้งห้อง') + '</div></div>' +
+      '<div class="u2sec"><h2>รายวิชา ' + '<span class="u2seg">' + subs.map(function (s, k) { return '<button type="button" data-v="' + DATA.indexOf(s) + '" class="' + (s === SUB ? 'on' : '') + '" aria-pressed="' + (s === SUB) + '">' + esc(s.code) + '</button>'; }).join('') + '</span></h2><div class="u2tiles">' +
+      tile('st', '📐', 'โครงสร้างคะแนน', 'งาน การสอบ และสัดส่วน') + tile('info', '📘', 'ข้อมูลรายวิชา', 'หน่วยกิต วันเปิดเรียน') + tile('outs', '🎯', 'คำอธิบายและตัวชี้วัด', 'ใช้ใน ปพ.5') + tile('sub', '🗓️', 'รายวิชาและห้อง', 'เพิ่มหรือแก้วิชาที่สอน') + '</div></div>' +
+      '<div class="u2sec"><h2>นักเรียน</h2><div class="u2tiles">' + tile('stu', '👥', 'รายชื่อนักเรียน', 'เพิ่ม แก้ไข ย้ายออก') + tile('pin', '🔐', 'ใบ PIN และบัญชี', 'พิมพ์ใบแจ้งรหัส') + tile('bell', '🔔', 'แจ้งเตือนนักเรียน', 'ประกาศ และกฎ') + '</div></div>' +
+      '<div class="u2sec"><h2>ระบบ</h2><div class="u2tiles">' + tile('spk', '🔗', 'SPK Pro', 'ดึงข้อมูล เชื่อมบัญชี') + tile('bak', '☁️', 'สำรองและกู้คืน', 'สำรองทุกวัน 18:00 น.') + tile('term', '🔄', 'ภาคเรียนใหม่', 'คัดลอกวิชาเดิม') + tile('tpl', '📎', 'แบบฟอร์ม ปพ.5', 'ไฟล์ของโรงเรียน') +
+      tile('old', '↩️', 'เปิดหน้าเดิม', 'หน้านี้อยู่ระหว่างทดสอบ', 'mob') + tile('out', '🚪', 'ออกจากระบบ', 'เฉพาะเครื่องนี้') + '</div></div>';
+  }
+  function mgDo(k) { var b = document.querySelector('#mgMenu [data-mg="' + k + '"]'); if (b) b.click(); }
+  function needMg(f) { if (MG) f(); else callP('adminRoster', [TOK]).then(function (r) { MG = r || []; if (!MGT && MG.length) MGT = MG[0].term; f(); }).catch(function (e) { toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message); }); }
+  var ACT = {
+    med: function () { go('med'); }, sheet: function () { go('sheet'); }, st: function () { goSt(); }, info: function () { p5Info(); }, outs: function () { p5Load(p5Outcomes); },
+    sub: function () { needMg(function () { mgShow('sub'); }); }, stu: function () { needMg(function () { mgShow('stu'); }); },
+    pin: function () { needMg(function () { medSheet('ใบ PIN และบัญชี', '', [{ ic: '🖨️', t: 'พิมพ์ใบ PIN', d: 'ทีละห้องหรือทุกห้อง', fn: function () { mgDo('pin'); } }, { ic: '🔐', t: 'ตรวจบัญชีเข้าดูคะแนน', d: 'ให้ตรงกับรายชื่อปัจจุบัน', fn: function () { mgDo('acc'); } }]); }); },
+    bell: function () { $('uBell').click(); }, spk: function () { $('spkBtn').click(); },
+    bak: function () { medSheet('สำรองและกู้คืน', $('mgBak').textContent, [{ ic: '💾', t: 'สำรองตอนนี้', d: 'เก็บลง Google Drive', fn: function () { mgDo('bak'); } }, { ic: '♻️', t: 'กู้คืนจากไฟล์สำรอง', d: 'ตรวจก่อนกู้คืนทุกครั้ง', fn: function () { mgDo('rest'); } }, { ic: '📄', t: 'ดึงข้อมูลจาก Google Sheet', d: 'ใช้เมื่อแก้รายชื่อในชีตไว้', fn: function () { $('hSync').click(); } }]); },
+    term: function () { needMg(function () { mgDo('term'); }); }, tpl: function () { pp5Pick(null); }, old: function () { location.href = OLD; }, out: function () { $('logout').click(); }
+  };
+  S.onclick = function (e) {
+    var v = e.target.closest('[data-v]'), b = e.target.closest('[data-s]');
+    if (v) { var s = DATA[+v.dataset.v]; if (s) { pick(s); drawSet(); } return; }
+    if (b && ACT[b.dataset.s]) ACT[b.dataset.s]();
+  };
+  var mr0 = mgRender;
+  mgRender = function () { mr0(); $('tMg').classList.toggle('menu', MGV === 'menu'); if (TAB === 'mg') { title(); TT.textContent = MGV === 'stu' ? 'รายชื่อนักเรียน' : MGV === 'sub' ? 'รายวิชาและห้อง' : 'ตั้งค่า'; } if (MGV === 'menu') drawSet(); };
+  var lm0 = loadMg; loadMg = function () { $('tMg').classList.toggle('menu', MGV === 'menu'); if (MGV === 'menu') drawSet(); lm0(); };
+  $('mgBack').textContent = '‹ กลับหน้าตั้งค่า'; $('mgBack').className = 'u2back u2mgb'; $('tMg').insertBefore($('mgBack'), S);
+
+  var st0 = start; start = function (d) { var t = String((d[0] || {}).teacher || '').replace(/^(นางสาว|นาย|นาง|ดร\.)\s*/, '').split(' ')[0]; $('u2who').textContent = t ? 'ครู' + t : ''; st0(d); };
+})();
+</script>
