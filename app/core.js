@@ -1536,6 +1536,9 @@ function smartApply_(sub, room, sess, docs, cut, keep) {
   var sig = function (o, src) { return [dk(o['วันที่']), String(o['คาบที่']), ls(o['ขาด']), ls(o['สาย']), ls(o['ลา']), src].join('|'); };
   var before = mineRows.filter(inScope).map(function (o) { return sig(o, srcOf_(o)); }).sort().join('\n');
   if (!SMART_NEWSTU_ && before === rows.map(function (o) { return sig(o, 'SPK'); }).sort().join('\n')) return rows.length + ' คาบ · ไม่มีอะไรเปลี่ยน' + heldTxt;
+  /* กันข้อมูลหาย: ถ้า SPK Pro ส่งคาบมาน้อยกว่าครึ่งของที่มีอยู่ ถือว่าข้อมูลมาไม่ครบ ไม่เขียนทับ (การเข้าเรียนและคะแนนคงเดิม) */
+  var had = mineRows.filter(function (o) { return inScope(o) && srcOf_(o) === 'SPK'; }).length;
+  if (keep && had >= 3 && rows.length < had / 2) return '⚠️ SPK Pro ส่งมา ' + rows.length + ' คาบ จากเดิม ' + had + ' คาบ — ไม่เขียนทับให้ กรุณาตรวจใน SPK Pro';
   var lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     removeRows_(ATT_SH, function (r, t) { return t.get(r, 'รหัสรายวิชา') === subId && t.get(r, 'ห้อง') === room &&
