@@ -1,4 +1,5 @@
-/* Sir'Earth Class core (สร้างอัตโนมัติจาก Code.gs + Admin.gs + Fire.gs — อย่าแก้ไฟล์นี้โดยตรง) */
+/* Sir'Earth Class core — โค้ดระบบที่ทำงานในหน้าเว็บของครู (แก้ที่ไฟล์นี้ แล้ว build.py + push)
+ * ส่วนดึง SPK Pro ทำงานในหน้าเว็บตั้งแต่ 30 ธ.ค. 2569 · สำเนาใน AdminApi.gs ใช้กับงานอัตโนมัติ 18:00 และเป็นทางสำรอง */
 window.SE_CORE_FACTORY = function () {
 
 var LockService = { getScriptLock: function () { return { waitLock: function () {}, tryLock: function () { return true; }, releaseLock: function () {} }; } };
@@ -6,7 +7,21 @@ var CacheService = { getScriptCache: function () { var m = CacheService._m = Cac
   get: function (k) { return m[k] === undefined ? null : m[k]; }, put: function (k, v) { m[k] = String(v); }, remove: function (k) { delete m[k]; },
   getAll: function (ks) { var o = {}; ks.forEach(function (k) { if (m[k] !== undefined) o[k] = m[k]; }); return o; },
   putAll: function (o) { for (var k in o) m[k] = String(o[k]); } }; } };
-var PropertiesService = { getScriptProperties: function () { return { getProperty: function () { return null; }, setProperty: function () {}, deleteProperty: function () {} }; } };
+var PropertiesService = { getScriptProperties: function () { return {   // หน้าเว็บจำเฉพาะเวลาที่ดึง SPK Pro ล่าสุดของเครื่องนี้
+  getProperty: function (k) { if (k !== 'SPK_LAST') return null; try { return localStorage.getItem('se_spk_last'); } catch (e) { return null; } },
+  setProperty: function (k, v) { if (k === 'SPK_LAST') try { localStorage.setItem('se_spk_last', v); } catch (e) {} }, deleteProperty: function () {} }; } };
+/* อ่าน SPK Pro จากหน้าเว็บ: โค้ดเดิมเขียนแบบรอผลทันที → คำขอที่ยังไม่มีผลจะหยุดคำสั่งไว้ก่อน (spkWait) แล้ว CORE.spkRun ไปอ่านมาและเริ่มใหม่ */
+var SPK_ = null;
+var UrlFetchApp = {
+  fetch: function (url, o) { return UrlFetchApp.fetchAll([Object.assign({ url: url }, o || {})])[0]; },
+  fetchAll: function (reqs) {
+    if (!SPK_ || reqs.some(function (q) { return q.url.indexOf(smBase_()) !== 0; })) throw new Error('ไม่รองรับในหน้าเว็บ');
+    reqs.forEach(function (q) { q.k = q.url + '\n' + (q.payload || ''); });
+    var need = reqs.filter(function (q) { return !SPK_.cache[q.k]; });
+    if (need.length) { var e = new Error('รอข้อมูลจาก SPK Pro'); e.spkWait = need; throw e; }
+    return reqs.map(function (q) { var r = SPK_.cache[q.k]; return { getResponseCode: function () { return r.c; }, getContentText: function () { return r.t; } }; });
+  }
+};
 var Logger = { log: function () {} };
 var Utilities = {
   formatDate: function (d, tz, f) {
@@ -1250,6 +1265,28 @@ function adminSpkAdvisors(tok, rooms) {
   return out;
 }
 
+/** ข้อมูลรายวันของ 1 ห้องจาก SPK Pro (ใช้ทำ ปพ.5) → { days: { วันที่: { abs, leave: ขาด/ลาทั้งวันและไม่มีคาบใดบันทึกว่ามา, skip: { คาบ: [หนีเรียน] } } }, hol: { วันที่: ชื่อวันหยุด } } */
+function adminSpkDays(tok, room, dates) {
+  auth_(tok);
+  var m = String(room || '').match(/(\d)\s*\/\s*(\d{1,2})/); if (!m) throw new Error('ไม่รู้จักห้อง ' + room);
+  var ck = m[1] + '-' + (+m[2]), seen = {}, out = { days: {}, hol: {} };
+  dates = (dates || []).map(String).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && !seen[d] && (seen[d] = 1); }).slice(0, 120);
+  if (!dates.length) return out;
+  var paths = ['ss_duty_cfg/main']; dates.forEach(function (d) { paths.push('ss_daily/' + d + '_' + ck, 'ss_period/' + d + '_' + ck); });
+  var docs = fsGetMany_(smartLogin_(), paths, { 'ss_duty_cfg/main': ['holidays'] });
+  ((docs['ss_duty_cfg/main'] || {}).holidays || []).forEach(function (h) { if (h && seen[h.date]) out.hol[h.date] = norm_(h.name) || 'วันหยุด'; });
+  dates.forEach(function (d) {
+    var e = (docs['ss_daily/' + d + '_' + ck] || {}).e || {}, pd = docs['ss_period/' + d + '_' + ck] || {}, came = {}, r = { n: Object.keys(e).length, abs: [], leave: [], skip: {} };
+    Object.keys(pd).forEach(function (k) {
+      var p = k.match(/^p(\d+)$/), x = pd[k]; if (!p || !x || typeof x !== 'object') return;
+      Object.keys(x).forEach(function (id) { if (/^(ok|act|late)$/.test(x[id])) came[id] = 1; else if (x[id] === 'skip') { came[id] = 1; (r.skip[p[1]] = r.skip[p[1]] || []).push(id); } });
+    });
+    Object.keys(e).forEach(function (id) { var t = e[id] && e[id].st; if (!came[id] && (t === 'abs' || t === 'leave')) r[t].push(id); });
+    out.days[d] = r;
+  });
+  return out;
+}
+
 /* ---------- สรุปคะแนนรายคน (หน้าครู) ---------- */
 function adminSummary(tok, subId, room) {
   auth_(tok);
@@ -1325,25 +1362,9 @@ function fsDoc_(d) { var o = fsVal_({ mapValue: { fields: d.fields || {} } }); o
 /* ชื่อไม่ซ้ำกับ fsBase_ ใน Fire.gs (ของ sirearth-class) */
 function smBase_() { return 'https://firestore.googleapis.com/v1/projects/' + SMART.project + '/databases/(default)/documents'; }
 
-function smartLogin_() {
-  var p = PropertiesService.getScriptProperties(), user = p.getProperty('SMART_USER'), pass = p.getProperty('SMART_PASS');
-  if (!user || !pass) throw new Error('ยังไม่ได้ตั้งบัญชี SPK Pro — ที่ชีต เมนู Sir\'Earth Class → เชื่อม SPK Pro');
-  var email = user.toLowerCase(), memo = String(p.getProperty('SMART_EMAIL') || '').split('|');
-  if (email.indexOf('@') < 0 && memo[0] === email && memo[1]) email = memo[1];   /* จำอีเมลไว้ ไม่ต้องอ่าน ss_usernames ทุกครั้ง (ประหยัดโควตา) */
-  else if (email.indexOf('@') < 0) {
-    var r0 = UrlFetchApp.fetch(smBase_() + '/ss_usernames/' + encodeURIComponent(email), { muteHttpExceptions: true }), c0 = r0.getResponseCode();
-    if (c0 === 429) throw new Error(SMART_QUOTA_ + ' (ค้นชื่อผู้ใช้ 429)');
-    if (c0 === 403) throw new Error('SPK Pro ไม่ให้ค้นอีเมลจากชื่อผู้ใช้นี้ (403) — กรุณาเชื่อมใหม่โดยใส่อีเมลที่ใช้เข้า SPK Pro แทนชื่อผู้ใช้ (เมนู Sir\'Earth Class → เชื่อม SPK Pro)');
-    var d0 = c0 === 200 ? fsDoc_(JSON.parse(r0.getContentText())) : null;
-    email = d0 && d0.email ? d0.email : email + '@' + SMART.domain;
-  }
-  var r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + SMART.key, {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ email: email, password: pass, returnSecureToken: true }) });
-  var j = JSON.parse(r.getContentText());
-  if (!j.idToken) throw new Error('เข้าสู่ระบบ SPK Pro ไม่สำเร็จ — ตรวจสอบชื่อผู้ใช้/รหัสผ่าน (เมนู เชื่อม SPK Pro)');
-  if (user.indexOf('@') < 0 && memo[1] !== email) p.setProperty('SMART_EMAIL', user.toLowerCase() + '|' + email);
-  return { token: j.idToken, uid: j.localId };
+function smartLogin_() {   // หน้าเว็บ: ใช้บัญชี SPK Pro ที่ครูเชื่อมไว้ในเครื่องนี้ (api-gh.js)
+  if (!SPK_) throw new Error('ยังไม่ได้เชื่อม SPK Pro ในเครื่องนี้');
+  return SPK_.au;
 }
 var SMART_NEWSTU_ = 0;
 var SMART_QUOTA_ = 'SPK Pro ไม่ให้อ่านข้อมูลชั่วคราว — ส่วนใหญ่เกิดจากโควตาการอ่านรายวันของ SPK Pro เต็ม (รีเซ็ตราว 15:00 น.) ข้อมูลเดิมในสมุดคะแนนยังอยู่ครบ ลองกดดึงใหม่หลัง 15:00 น.';
@@ -1423,7 +1444,7 @@ function smartSyncAll_(onlySubId, full, keep) {
   // รายชื่อนักเรียนจาก SPK Pro → ชีตนักเรียน (ก่อนคิดเวลาเรียน)
   var byTerm = {};
   plan.forEach(function (p) { var t = p.sub['ภาคเรียน']; byTerm[t] = byTerm[t] || []; p.rooms.forEach(function (r) { if (byTerm[t].indexOf(r) < 0) byTerm[t].push(r); }); });
-  Object.keys(byTerm).forEach(function (t) { try { out.unshift(smartRoster_(s, t, byTerm[t])); } catch (e) { out.unshift('รายชื่อ ⚠️ ' + e.message); } });
+  Object.keys(byTerm).forEach(function (t) { try { out.unshift(smartRoster_(s, t, byTerm[t])); } catch (e) { if (e.spkWait) throw e; out.unshift('รายชื่อ ⚠️ ' + e.message); } });
   plan.forEach(function (p) {
     p.rooms.forEach(function (room) {
       var mineSess = p.sess.filter(function (x) { return x.cls === room; });
@@ -3102,6 +3123,25 @@ CORE.run = function (fn, args) {
   fsFlush_(); fsViews_();
   return { r: r, save: CORE.commit() };
 };
+/** คำสั่งที่ต้องอ่าน SPK Pro: อ่านจากหน้าเว็บโดยตรง · au = { token, uid } ของบัญชี SPK Pro */
+CORE.spkRun = function (fn, args, au) {
+  var cache = {}, n = 0, t0 = Date.now();
+  var go = function () {
+    if (CORE.status().cache) {   // ต้องได้ข้อมูลล่าสุดของแอปก่อน กันเขียนทับด้วยข้อมูลเก่าในเครื่อง
+      if (Date.now() - t0 > 12000) throw new Error('ยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ');
+      return new Promise(function (ok) { setTimeout(ok, 400); }).then(go);
+    }
+    var r, need; SPK_ = { au: au, cache: cache };
+    try { r = CORE.run(fn, args); } catch (e) { if (!e || !e.spkWait) throw e; need = e.spkWait; } finally { SPK_ = null; }
+    if (!need) return r;
+    if (++n > 60) throw new Error('อ่าน SPK Pro ไม่สำเร็จ');
+    return Promise.all(need.map(function (q) {
+      return fetch(q.url, { method: String(q.method || 'get').toUpperCase(), headers: Object.assign({}, q.headers, q.contentType ? { 'Content-Type': q.contentType } : {}), body: q.payload })
+        .then(function (x) { return x.text().then(function (t) { cache[q.k] = { c: x.status, t: t }; }); });
+    })).then(go);
+  };
+  return Promise.resolve().then(go);
+};
 /** ใส่ผลการเขียนจาก Apps Script ลงแคช แล้วสร้างหน้านักเรียนที่เกี่ยวข้อง */
 CORE.applyRemote = function (w) {
   FS_TC_ = {};
@@ -3140,6 +3180,7 @@ CORE.fns = {
   adminMedia: adminMedia, adminMediaSave: adminMediaSave, adminMediaDel: adminMediaDel, adminMediaAuto: adminMediaAuto, adminMediaFolder: adminMediaFolder, adminMediaMigrate: adminMediaMigrate, adminMediaApply: adminMediaApply,
   adminItemSave: adminItemSave, adminStructSave: adminStructSave, adminStructCopy: adminStructCopy,
   adminRoster: adminRoster, adminRosterSave: adminRosterSave, adminRosterRemove: adminRosterRemove, adminPinReset: adminPinReset, adminSubjectSave: adminSubjectSave, adminTermCreate: adminTermCreate,
+  adminSyncSpk: adminSyncSpk, adminSpkAdvisors: adminSpkAdvisors, adminSpkDays: adminSpkDays,   // ผ่าน CORE.spkRun เท่านั้น
   adminData: function () { return adminData_(); }
 };
 /* ต้องทำที่ Apps Script (ใช้ Drive / เว็บภายนอก) */

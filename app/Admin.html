@@ -525,6 +525,7 @@ table.ana td span{display:inline-block;border:1px solid var(--line);border-radiu
 .rmr button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:13px;min-width:44px}.rmr button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 /* ตรวจ ปพ.5 */
 .p5ck{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;background:#fff}.p5ck.bad{border-color:#fca5a5;background:#fef2f2}.p5ck.wn{border-color:#fcd34d;background:#fffbeb}
+.spkf label{display:block;margin:12px 0 0;font-size:15px}.spkf .tx{display:block;width:100%;box-sizing:border-box;margin-top:5px;font-size:16px}.spkf .er{color:var(--abs);font-size:14px;margin-top:10px;min-height:20px}
 .p5gp label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px}.p5gp label input{width:20px;height:20px;flex:none}.p5gp .tx{width:100%;margin:6px 0 4px;box-sizing:border-box}.p5gp small{display:block;line-height:1.6}
 .p5ck b{display:block;font-size:15px}.p5ck ul{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6}.p5ck small{color:var(--muted)}.p5ck small.ok{color:#15803d}
 /* 📝 ตรวจข้อสอบ */
@@ -1253,12 +1254,26 @@ function renderDel(list) {
 }
 $('aDelBtn').onclick = function () { call('adminDeleted', [TOK, SUB.id, ROOM], renderDel); };
 $('spkBtn').onclick = function () {   // เลือกได้ 2 แบบ: ดึงเฉพาะที่เปลี่ยน (คงคาบที่แก้เอง/ลบไว้) · แทนที่ทั้งหมด
+  var S = window.SE_FB && SE_FB.spk; (S ? S.user().catch(function () { return ''; }) : Promise.resolve(null)).then(spkMenu);
+};
+function spkMenu(who) {   // who = บัญชี SPK Pro ที่เชื่อมในเครื่องนี้ ('' = ยังไม่เชื่อม)
   medSheet('ดึงจาก SPK Pro', 'รายชื่อ: เพิ่ม/อัปเดต/เอาคนที่ย้ายออกออก PIN เดิมไม่เปลี่ยน · เวลาเรียน: ทุกวิชา ทุกห้อง', [
     { ic: '🔄', t: 'ดึงเฉพาะที่เปลี่ยน (แนะนำ)', d: 'คงคาบที่ครูเช็กเอง ย้าย หรือลบไว้ในแอป', fn: function () { spkPull(true); } },
     { ic: '♻️', t: 'แทนที่ทั้งหมดด้วยข้อมูล SPK', d: 'คาบที่แก้เอง/ลบไว้ในแอปจะถูกแทนที่ด้วยข้อมูลจาก SPK', cls: 'dan', fn: function () {
       if (confirm('แทนที่ข้อมูลเช็กชื่อในแอป (รวมที่แก้เองหรือลบไว้) ด้วยข้อมูลจาก SPK Pro ทุกวิชา ทุกห้อง?')) spkPull(false); } }
-  ]);
-};
+  ].concat(who == null ? [] : who ? [{ ic: '🔗', t: 'เชื่อม SPK Pro ในเครื่องนี้แล้ว ✓', d: who + ' · แตะเพื่อยกเลิกการเชื่อม', fn: function () { if (confirm('ยกเลิกการเชื่อม SPK Pro ในเครื่องนี้?')) SE_FB.spk.signOut().then(function () { toast('ยกเลิกการเชื่อมแล้ว'); }); } }]
+    : [{ ic: '🔗', t: 'เชื่อม SPK Pro ในเครื่องนี้', d: 'เข้าระบบครั้งเดียว แล้วแอปจะอ่าน SPK Pro ได้โดยตรง', fn: spkLink }]));
+}
+function spkLink() {
+  var b = document.createElement('form'); b.className = 'spkf'; b.onsubmit = function (e) { e.preventDefault(); M.querySelector('.ok').click(); };
+  b.innerHTML = '<div class="pnote">ใช้บัญชีเดียวกับที่เข้า SPK Pro · แอปไม่เก็บรหัสผ่าน</div><label>ชื่อผู้ใช้หรืออีเมล<input class="tx" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>รหัสผ่าน<input class="tx" type="password" name="password" autocomplete="current-password"></label><button type="submit" hidden></button><div class="er" role="alert"></div>';
+  var M = p5Modal('เชื่อม SPK Pro', b, function () {
+    var er = b.querySelector('.er'), u = b.username.value.trim(), p = b.password.value; er.textContent = '';
+    if (!u || !p) { er.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน'; return false; }
+    return SE_FB.spk.signIn(u, p).then(function () { toast('เชื่อม SPK Pro แล้ว ✓'); }, function (e) { er.textContent = e.message; return false; });
+  }, 'เชื่อม');
+  b.username.focus();
+}
 function spkPull(keep) {
   call('adminSyncSpk', [TOK, null, keep], function (r) {
     $('spkLast').textContent = 'ดึงล่าสุด ' + (r.last || '') ; DIRTY = false; loadAtt();

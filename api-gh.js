@@ -144,6 +144,39 @@
     });
   }
 
+  /* ----- SPK Pro: อ่านจากหน้าเว็บโดยตรง (ครูเข้าระบบ SPK Pro เองครั้งเดียวต่อเครื่อง · ไม่เก็บรหัสผ่าน) · ยังไม่เชื่อมหรืออ่านไม่ได้ → ใช้ทางเดิมผ่าน Apps Script ----- */
+  var SPK = { apiKey: 'AIzaSyCyjqbIFbG365X_O8w04Padi5eH6BITKTU', authDomain: 'spk-score-system.firebaseapp.com', projectId: 'spk-score-system', appId: '1:568980787667:web:daa2a6906b128271151f26' };
+  var SPKFN = { adminSyncSpk: 1, adminSpkAdvisors: 1, adminSpkDays: 1 }, spkP = null;
+  function spkAuth() {
+    if (!spkP) spkP = fb().then(function () {
+      var a = firebase.initializeApp(SPK, 'spk').auth();
+      return new Promise(function (ok) { var u = a.onAuthStateChanged(function () { setTimeout(function () { u(); }, 0); ok(a); }); });
+    });
+    return spkP;
+  }
+  FB.spk = {
+    user: function () { return spkAuth().then(function (a) { return a.currentUser ? a.currentUser.email : ''; }); },
+    signOut: function () { return spkAuth().then(function (a) { return a.signOut(); }); },
+    signIn: function (user, pw) {
+      user = String(user || '').trim().toLowerCase();
+      var mail = user.indexOf('@') >= 0 ? Promise.resolve(user)
+        : fetch('https://firestore.googleapis.com/v1/projects/' + SPK.projectId + '/databases/(default)/documents/ss_usernames/' + encodeURIComponent(user))
+          .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+          .then(function (d) { return d && d.fields && d.fields.email && d.fields.email.stringValue || user + '@smartspk.app'; });
+      return Promise.all([spkAuth(), mail]).then(function (x) { return x[0].signInWithEmailAndPassword(x[1], pw); }).then(function (c) { return c.user.email; }, function (e) {
+        var k = e && e.code || '';
+        throw new Error(/invalid-credential|wrong-password|user-not-found|invalid-login|invalid-email/.test(k) ? 'ชื่อผู้ใช้หรือรหัสผ่าน SPK Pro ไม่ถูกต้อง' : /too-many/.test(k) ? 'ใส่รหัสผ่านผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่' : /network/.test(k) ? 'เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่' : 'เชื่อม SPK Pro ไม่สำเร็จ ' + k);
+      });
+    }
+  };
+  function spkCall(c, fn, args) {
+    return spkAuth().then(function (a) {
+      var u = a.currentUser; if (!u || !c.spkRun || !c.fns[fn]) return null;
+      return u.getIdToken().then(function (t) { return c.spkRun(fn, args, { token: t, uid: u.uid }); });
+    }).catch(function (e) { console.warn('อ่าน SPK Pro จากหน้าเว็บไม่สำเร็จ → ใช้ทางสำรอง', fn, e); FB.spkErr = String(e && e.message || e); return null; })
+      .then(function (o) { FB.spkVia = o ? 'web' : 'gas'; return o ? o.save.then(function () { return o.r; }) : remote(fn, args, 0); });
+  }
+
   /** จัดเส้นทางคำสั่ง: ในเครื่อง (Firestore) หรือ Apps Script */
   function dispatch(fn, args) {
     if (fn === 'getPage') return asset(fn, args);
@@ -156,6 +189,7 @@
     if (fn === 'adminChangePassword') return Promise.reject(new Error('ตอนนี้เข้าสู่ระบบด้วยบัญชี Google แล้ว ไม่ต้องใช้รหัสผ่าน'));
     return core().then(function (c) {
       if (!isTeacher(auth.currentUser)) throw sess();
+      if (SPKFN[fn]) return spkCall(c, fn, args);
       if (c.remote(fn, args) || !c.fns[fn]) return remote(fn, args, 0);
       var out = c.run(fn, args);
       return out.save.then(function () { return out.r; });
