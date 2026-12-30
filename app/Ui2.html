@@ -302,6 +302,8 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   function more(t, kids) { var d = el('details', 'u2more', '<summary><span>' + t + '</span></summary><div class="in"></div>'); kids.forEach(function (k) { if (k) d.lastChild.appendChild(k); }); return d; }
   function plain(t) { return String(t).replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, ''); }
 
+  function guard(f, box) { return function () { try { return f.apply(this, arguments); } catch (e) { console.error('หน้าใหม่', e); if (box) box().innerHTML = '<div class="u2empty">แสดงส่วนนี้ไม่สำเร็จ ข้อมูลไม่ได้หาย <a href="admin-old.html" target="_self">เปิดหน้าเดิม</a></div>'; } }; }
+
   /* ----- เลือกวิชา: ปุ่มของภาคเรียนปัจจุบัน · ภาคเรียนเก่าอยู่ในปุ่มท้ายแถว ----- */
   var picker = document.querySelector('.card.picker'), subs = el('div', 'u2subs'), at = el('div', 'u2at hidden');
   picker.parentNode.insertBefore(at, picker); picker.parentNode.insertBefore(subs, picker);
@@ -329,12 +331,12 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
     B.classList.remove('u2ax'); showTab('att'); load();
   }
   U2.attAuto = function () { var x = slotNow(); if (!x) { B.classList.add('u2ax'); return false; } openSlot(x); return true; };
-  function drawAt() {
+  var drawAt = guard(function () {
     var L = todaySlots(), cur = -1; L.forEach(function (x, k) { if (x.s === SUB && x.r === ROOM && $('aDate').value === today() && +$('aP').value === x.p) cur = k; });
     if (cur < 0) B.classList.add('u2ax');
     at.innerHTML = L.map(function (x, k) { return '<button type="button" class="u2chip' + (k === cur ? ' on' : '') + '" data-k="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(x.r) + ' <small>คาบ ' + x.p + (x.len > 1 ? '–' + (x.p + x.len - 1) : '') + '</small></button>'; }).join('') +
       '<button type="button" class="u2chip t" data-x="1" aria-expanded="' + B.classList.contains('u2ax') + '">' + (B.classList.contains('u2ax') && cur >= 0 ? 'ซ่อนตัวเลือก' : 'เลือกวันหรือคาบอื่น') + '</button>';
-  }
+  }, function () { B.classList.add('u2ax'); return at; });
   at.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.x) { B.classList.toggle('u2ax'); drawAt(); return; }
@@ -362,7 +364,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
     else medSheet('เพิ่มงานหรือการสอบ', SUB.code + ' ' + SUB.name, [{ ic: '📒', t: 'แบบฝึกหรืองาน', d: 'ให้นักเรียนส่งในแอป', fn: function () { openEx(null); } }, { ic: '📝', t: 'การสอบหรือกิจกรรม', d: 'กำหนดคะแนนและตัวชี้วัด', fn: function () { stItemEdit(null, 'ก่อนกลางภาค'); } }, { ic: '📐', t: 'โครงสร้างคะแนน', d: 'ดูทุกรายการของวิชานี้', fn: goSt }]);
   };
   var ACT = { q: 'ดูคิวตรวจ', ai: 'ยืนยันคะแนน', chk: 'ตรวจงาน', open: 'ดูงานที่ส่ง', part: 'ลงคะแนนต่อ', pub: 'ประกาศ', omr: 'ตรวจกระดาษ', none: 'เปิดดู', done: 'ดูคะแนน' };
-  function drawWork() {
+  var drawWork = guard(function () {
     var st = subStu(SUB), T = TODOS[SUB.id] || HOME || {}, G = { now: [], open: [], none: [], done: [] };
     SUB.items.forEach(function (it) {
       if (it.auto) return; var h = T[it.id] || {}, x = hStatN(it, h, st), k = x.k, due = h.due ? dueAt(h.due) : 0, w = x.w;
@@ -373,7 +375,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
     });
     var sec = function (t, L) { return L.length ? '<div class="u2sec"><h2>' + t + '</h2><div class="u2box">' + L.join('') + '</div></div>' : ''; };
     W.innerHTML = sec('ต้องทำตอนนี้', G.now) + sec('กำลังรับงาน', G.open) + sec('ยังไม่เริ่ม', G.none) + sec('เสร็จแล้ว', G.done) || '<div class="u2empty">ยังไม่มีงานในวิชานี้</div>';
-  }
+  }, function () { return W; });
   W.onclick = function (e) { var b = e.target.closest('[data-id]'); if (!b || !confirmLeave()) return; goItem(b.dataset.id, b.dataset.w || null); };
   var rh0 = renderHome; renderHome = function () { rh0(); drawWork(); };
 
@@ -391,7 +393,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
   /* ----- ปพ.5: 3 ขั้นต่อห้อง ----- */
   var P = el('div'); P.id = 'u2p';
   (function () { var t = $('tP5'), kids = [].slice.call(t.children); t.appendChild(P); t.appendChild(more('รายละเอียดทั้งหมด: สิ่งที่ต้องแก้ ข้อมูลรายวิชา และครูที่ปรึกษา', kids)); })();
-  function drawP5() {
+  var drawP5 = guard(function () {
     if (TAB !== 'pp5' || !SUB) return; var r = ROOM, ok = P5 && P5SUB === SUB.id, R = ok && (P5R[SUB.id] || {})[r], S = R && !R.err ? p5RoomStat(SUB, r) : null;
     if (!S) { P.innerHTML = '<div class="u2empty">' + (R && R.err ? 'โหลดข้อมูลห้องนี้ไม่สำเร็จ: ' + esc(R.err) : 'กำลังโหลด…') + '</div>'; return; }
     var FL = p5FillOf(r), gp = p5Gaps(SUB, r, R.sess).filter(function (k) { return !(k in FL); }).length, RM = p5Rm(), n = S.st.filter(function (o) { return RM[o.id]; }).length;
@@ -405,7 +407,7 @@ body:not(.u2) .u2find,body:not(.u2) .u2side,body:not(.u2) .u2nav{display:none!im
       row(3, false, 'ดาวน์โหลด ปพ.5', 'ได้ไฟล์ Excel ตามแบบฟอร์มของโรงเรียน', 'dl', 'ดาวน์โหลด', d1 && d2) + '</div>' +
       (red || rk ? '<div class="u2box" style="margin-top:14px"><div class="u2row"><span aria-hidden="true" style="font-size:24px;line-height:1">⚠️</span><div class="n"><b>ยังมีเรื่องที่ต้องดูก่อนส่ง</b><small>' + esc([red ? 'ต้องแก้ทั้งวิชา ' + red + ' ข้อ' : '', rk ? 'ห้อง ' + r + ' ' + rk[1] + ' ข้อ' : ''].filter(Boolean).join(' · ')) + '</small></div><button type="button" class="u2btn g" data-p="iss">ดู</button></div></div>' : '') +
       '<div class="u2two"><div><b>🗂️ ทุกห้องพร้อมกัน</b><small>ดาวน์โหลดเป็นไฟล์เดียว</small><button type="button" class="u2btn g" data-p="all">ดาวน์โหลดทุกห้อง</button></div><div><b>🎓 กรอก SGS</b><small>คัดลอกคะแนนให้ Claude กรอก</small><button type="button" class="u2btn g" data-p="sgs">คัดลอกข้อมูล</button></div><div><b>🔍 ตรวจก่อนส่ง</b><small>ตามแบบตรวจของโรงเรียน</small><button type="button" class="u2btn g" data-p="chk">ตรวจ ปพ.5</button></div></div>';
-  }
+  }, function () { return P; });
   P.onclick = function (e) {
     var b = e.target.closest('[data-p]'); if (!b) return; var k = b.dataset.p, r = ROOM;
     if (k === 'gap') p5GapOpen(r); else if (k === 'rm') p5RmOpen(r); else if (k === 'dl') pp5Run([r]); else if (k === 'all') $('pAll').click(); else if (k === 'sgs') $('pSgs').click(); else if (k === 'chk') $('pChk').click();
