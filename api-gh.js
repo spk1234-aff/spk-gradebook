@@ -7,6 +7,7 @@
   var TEACHER = 'sattrawood@sopit.ac.th', STU = 'stu.sirearth.app', SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var isAdmin = /admin/i.test(location.pathname);
   var FB = window.SE_FB = { on: true, admin: isAdmin };
+  try { localStorage.removeItem('claude_snap_1230'); } catch (e) {}   // ลบสำเนาที่ใช้เทียบคะแนนตอนทดสอบ 30 ธ.ค. 2569
   var boot = null, coreP = null, auth = null, db = null, coreRan = null;   // coreRan = โค้ดระบบที่กำลังทำงานอยู่ในหน้านี้
 
   /* โค้ดหน้าเว็บ/ระบบ: SE_GH → ไฟล์ใน app/ บน GitHub Pages · ครั้งแรกที่ยังไม่มีในเครื่องแล้วโหลดไม่ได้ → ใช้ชุดสำรองจาก Apps Script */

@@ -1279,10 +1279,11 @@ function spkPreview() {
   SE_FB.spk.preview().then(function (p) {
     busy(false);
     var st = {}, it = {}, sb = {}; DATA.forEach(function (s) { sb[s.id] = s; s.items.forEach(function (x) { it[x.id] = s.code + ' ' + x.name; }); s.rooms.forEach(function (r) { (s.students[r] || []).forEach(function (o) { st[o.id] = r + ' เลขที่ ' + o.no + ' ' + o.name; }); }); });
-    var nm = function (id) { return st[id] || id; }, v = function (r, h) { return r && r[h] != null && r[h] !== '' ? String(r[h]) : '–'; }, G = { sc: [], att: [], stu: [], etc: [] };
+    var nm = function (id) { return st[id] || id; }, v = function (r, h) { return r && r[h] != null && r[h] !== '' ? String(r[h]) : '–'; }, G = { sc: [], att: [], stu: [], etc: [] }, same = 0;
     p.diff.rows.forEach(function (x) {
       var a = x.a, b = x.b, r = b || a;
-      if (x.t === 'คะแนน') G.sc.push(nm(r['เลขประจำตัว']) + ' · ' + (it[r['รหัสรายการ']] || r['รหัสรายการ']) + ': ' + v(a, 'คะแนน') + (v(a, 'สถานะ') !== '–' ? ' ' + v(a, 'สถานะ') : '') + ' → ' + v(b, 'คะแนน') + (v(b, 'สถานะ') !== '–' ? ' ' + v(b, 'สถานะ') : ''));
+      if (x.t === 'คะแนน' && v(a, 'คะแนน') === v(b, 'คะแนน') && v(a, 'สถานะ') === v(b, 'สถานะ')) same++;   // เปลี่ยนแค่จำนวนคาบในหมายเหตุ
+      else if (x.t === 'คะแนน') G.sc.push(nm(r['เลขประจำตัว']) + ' · ' + (it[r['รหัสรายการ']] || r['รหัสรายการ']) + ': ' + v(a, 'คะแนน') + (v(a, 'สถานะ') !== '–' ? ' ' + v(a, 'สถานะ') : '') + ' → ' + v(b, 'คะแนน') + (v(b, 'สถานะ') !== '–' ? ' ' + v(b, 'สถานะ') : ''));
       else if (x.t === 'เช็กชื่อ') G.att.push(((sb[r['รหัสรายวิชา']] || {}).code || '') + ' ' + r['ห้อง'] + ' · ' + thaiDate(r['วันที่']) + ' คาบ ' + r['คาบที่'] + ': ' + (!a ? 'เพิ่มคาบ' : !b ? 'เอาคาบออก' : ['ขาด', 'สาย', 'ลา'].filter(function (h) { return v(a, h) !== v(b, h); }).map(function (h) { return h + ' ' + v(a, h).split(' ').filter(function (q) { return q !== '–'; }).length + ' → ' + v(b, h).split(' ').filter(function (q) { return q !== '–'; }).length + ' คน'; }).join(', ') || 'แก้รายละเอียด'));
       else if (x.t === 'นักเรียน') G.stu.push(r['ห้อง'] + ' ' + r['ชื่อ – สกุล'] + ': ' + (!a ? 'เพิ่ม' : !b ? 'เอาออก' : Object.keys(b).filter(function (h) { return v(a, h) !== v(b, h); }).map(function (h) { return h === 'PIN' ? 'PIN เปลี่ยน' : h + ' ' + v(a, h) + ' → ' + v(b, h); }).join(', ')));
       else G.etc.push(x.t + (x.t === 'รายวิชา' ? ' ' + v(r, 'รหัสวิชา') + ': ' + Object.keys(b || {}).filter(function (h) { return v(a, h) !== v(b, h); }).join(', ') : ''));
@@ -1290,7 +1291,7 @@ function spkPreview() {
     var box = function (t, L, n) { return '<div class="p5ck ' + (L.length ? 'wn' : 'ok') + '"><b>' + (L.length ? '⚠️ ' : '✅ ') + t + (L.length ? ' เปลี่ยน ' + L.length + ' จาก ' + n + ' รายการ' : ' ไม่เปลี่ยน (เทียบแล้ว ' + n + ' รายการ)') + '</b>' + (L.length ? '<ul>' + L.slice(0, 200).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (L.length > 200 ? '<small>และอีก ' + (L.length - 200) + ' รายการ</small>' : '') : '') + '</div>'; }, N = p.diff.n, wn = p.lines.filter(function (l) { return /⚠️|ไม่พบ/.test(l); });
     var b = document.createElement('div'), any = p.diff.rows.length;
     b.innerHTML = '<div class="pnote">' + (any ? 'ถ้ากด "ดึงจริง" จะเปลี่ยนตามรายการนี้' : 'ข้อมูลในแอปตรงกับ SPK Pro ทั้งภาคเรียนแล้ว') + ' · ตอนนี้ยังไม่ได้บันทึกอะไร</div>' + (wn.length ? '<div class="p5ck bad"><b>ข้อควรตรวจ</b><ul>' + wn.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
-      box('คะแนน', G.sc, N['คะแนน'] || 0) + box('การเข้าเรียน', G.att, N['เช็กชื่อ'] || 0) + box('รายชื่อนักเรียน', G.stu, N['นักเรียน'] || 0) + (G.etc.length ? box('อื่น ๆ', G.etc, G.etc.length) : '') +
+      box('คะแนน', G.sc, N['คะแนน'] || 0) + (same ? '<div class="pnote">อีก ' + same + ' คน คะแนนเท่าเดิม เปลี่ยนเฉพาะจำนวนคาบในหมายเหตุ</div>' : '') + box('การเข้าเรียน', G.att, N['เช็กชื่อ'] || 0) + box('รายชื่อนักเรียน', G.stu, N['นักเรียน'] || 0) + (G.etc.length ? box('อื่น ๆ', G.etc, G.etc.length) : '') +
       '<details class="p5ck"><summary>ผลรายห้อง</summary><ul>' + p.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
     p5Modal('ดูก่อนดึงจาก SPK Pro', b, function () { if (any) spkPull(true, true); }, any ? 'ดึงจริง' : 'ปิด');
   }).catch(function (e) {

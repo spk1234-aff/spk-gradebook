@@ -8,7 +8,8 @@ var CacheService = { getScriptCache: function () { var m = CacheService._m = Cac
   getAll: function (ks) { var o = {}; ks.forEach(function (k) { if (m[k] !== undefined) o[k] = m[k]; }); return o; },
   putAll: function (o) { for (var k in o) m[k] = String(o[k]); } }; } };
 var PropertiesService = { getScriptProperties: function () { return {   // หน้าเว็บจำเฉพาะเวลาที่ดึง SPK Pro ล่าสุดของเครื่องนี้
-  getProperty: function (k) { if (k !== 'SPK_LAST' || (SPK_ && SPK_.dry)) return null; try { return localStorage.getItem('se_spk_last'); } catch (e) { return null; } },
+  getProperty: function (k) { if (k !== 'SPK_LAST' || (SPK_ && SPK_.dry)) return null; var v = null; try { v = localStorage.getItem('se_spk_last'); } catch (e) {}
+    return v || Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm'); },   // เครื่องที่เพิ่งเชื่อม: ดึงเองแค่ 14 วันเท่าเดิม · ย้อนทั้งภาคเฉพาะเมื่อครูสั่ง (full)
   setProperty: function (k, v) { if (k === 'SPK_LAST' && !(SPK_ && SPK_.dry)) try { localStorage.setItem('se_spk_last', v); } catch (e) {} }, deleteProperty: function () {} }; } };
 /* อ่าน SPK Pro จากหน้าเว็บ: โค้ดเดิมเขียนแบบรอผลทันที → คำขอที่ยังไม่มีผลจะหยุดคำสั่งไว้ก่อน (spkWait) แล้ว CORE.spkRun ไปอ่านมาและเริ่มใหม่ */
 var SPK_ = null;
