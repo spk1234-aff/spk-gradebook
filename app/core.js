@@ -8,8 +8,8 @@ var CacheService = { getScriptCache: function () { var m = CacheService._m = Cac
   getAll: function (ks) { var o = {}; ks.forEach(function (k) { if (m[k] !== undefined) o[k] = m[k]; }); return o; },
   putAll: function (o) { for (var k in o) m[k] = String(o[k]); } }; } };
 var PropertiesService = { getScriptProperties: function () { return {   // หน้าเว็บจำเฉพาะเวลาที่ดึง SPK Pro ล่าสุดของเครื่องนี้
-  getProperty: function (k) { if (k !== 'SPK_LAST') return null; try { return localStorage.getItem('se_spk_last'); } catch (e) { return null; } },
-  setProperty: function (k, v) { if (k === 'SPK_LAST') try { localStorage.setItem('se_spk_last', v); } catch (e) {} }, deleteProperty: function () {} }; } };
+  getProperty: function (k) { if (k !== 'SPK_LAST' || (SPK_ && SPK_.dry)) return null; try { return localStorage.getItem('se_spk_last'); } catch (e) { return null; } },
+  setProperty: function (k, v) { if (k === 'SPK_LAST' && !(SPK_ && SPK_.dry)) try { localStorage.setItem('se_spk_last', v); } catch (e) {} }, deleteProperty: function () {} }; } };
 /* อ่าน SPK Pro จากหน้าเว็บ: โค้ดเดิมเขียนแบบรอผลทันที → คำขอที่ยังไม่มีผลจะหยุดคำสั่งไว้ก่อน (spkWait) แล้ว CORE.spkRun ไปอ่านมาและเริ่มใหม่ */
 var SPK_ = null;
 var UrlFetchApp = {
@@ -3126,16 +3126,46 @@ CORE.run = function (fn, args) {
   fsFlush_(); fsViews_();
   return { r: r, save: CORE.commit() };
 };
-/** คำสั่งที่ต้องอ่าน SPK Pro: อ่านจากหน้าเว็บโดยตรง · au = { token, uid } ของบัญชี SPK Pro */
-CORE.spkRun = function (fn, args, au) {
+/** รันบนสำเนาข้อมูล: สำเร็จจึงใช้และบันทึก · ผิดพลาดกลางทางหรือ dry (ดูก่อน) = คืนข้อมูลเดิมทั้งหมด ไม่เขียนอะไรเลย */
+CORE.tx = function (fn, args, dry) {
+  var cp = function (x) { return JSON.parse(JSON.stringify(x)); }, ok = false, r, D = {};
+  var b = { d: FSD_, w: FSW_, v: FS_VIEW_, a: FS_VIEW_ALL_, p: CORE.pending, h: CORE.viewHash };
+  Object.keys(b.d).forEach(function (n) { D[n] = n === '__cfg' ? b.d[n] : cp(b.d[n]); });
+  FSD_ = D; FSW_ = cp(b.w); FS_VIEW_ = cp(b.v); CORE.pending = []; CORE.viewHash = Object.assign({}, b.h);
+  MEMO_ = {}; FS_CFG_ = null; FS_TC_ = {};
+  try {
+    r = CORE.fns[fn].apply(null, args || []); fsFlush_();
+    if (dry) return { r: r, diff: CORE.diff(b.d, FSD_) };
+    fsViews_(); ok = true;
+  } finally {
+    if (!ok) { FSD_ = b.d; FSW_ = b.w; FS_VIEW_ = b.v; FS_VIEW_ALL_ = b.a; CORE.pending = b.p; CORE.viewHash = b.h; }
+    else CORE.pending = b.p.concat(CORE.pending);
+    MEMO_ = {}; FS_CFG_ = null; FS_TC_ = {};
+  }
+  return { r: r, save: CORE.commit() };
+};
+/** แถวที่ต่างกันทุกตาราง (ไม่นับเวลาบันทึก) → { rows: [{ t, a: แถวเดิม|null, b: แถวใหม่|null }], n: { ตาราง: จำนวนแถวที่เทียบ } } */
+CORE.diff = function (A, B) {
+  var out = { rows: [], n: {} }, names = {}; Object.keys(A).concat(Object.keys(B)).forEach(function (t) { if (t !== '__cfg') names[t] = 1; });
+  Object.keys(names).forEach(function (t) {
+    var K = KEYS[t], map = function (d) { var o = {}, c = d && d.chunks || {}; Object.keys(c).forEach(function (ck) { c[ck].forEach(function (r) { o[K ? K.map(function (h) { return norm_(r[h]); }).join('|') : ck + JSON.stringify(r)] = r; }); }); return o; };
+    var sig = function (r) { return r ? JSON.stringify(Object.keys(r).filter(function (h) { return h !== 'บันทึกเมื่อ' && norm_(r[h]) !== ''; }).sort().map(function (h) { return [h, norm_(r[h])]; })) : ''; };
+    var a = map(A[t]), b = map(B[t]), ks = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { ks[k] = 1; });
+    ks = Object.keys(ks); out.n[t] = ks.length;
+    ks.forEach(function (k) { if (sig(a[k]) !== sig(b[k])) out.rows.push({ t: t, a: a[k] || null, b: b[k] || null }); });
+  });
+  return out;
+};
+/** คำสั่งที่ต้องอ่าน SPK Pro: อ่านจากหน้าเว็บโดยตรง · au = { token, uid } ของบัญชี SPK Pro · dry = ดูก่อน ไม่บันทึก */
+CORE.spkRun = function (fn, args, au, dry) {
   var cache = {}, n = 0, t0 = Date.now();
   var go = function () {
     if (CORE.status().cache) {   // ต้องได้ข้อมูลล่าสุดของแอปก่อน กันเขียนทับด้วยข้อมูลเก่าในเครื่อง
       if (Date.now() - t0 > 12000) throw new Error('ยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ');
       return new Promise(function (ok) { setTimeout(ok, 400); }).then(go);
     }
-    var r, need; SPK_ = { au: au, cache: cache };
-    try { r = CORE.run(fn, args); } catch (e) { if (!e || !e.spkWait) throw e; need = e.spkWait; } finally { SPK_ = null; }
+    var r, need; SPK_ = { au: au, cache: cache, dry: !!dry };
+    try { r = CORE.tx(fn, args, dry); } catch (e) { if (!e || !e.spkWait) throw e; need = e.spkWait; } finally { SPK_ = null; }
     if (!need) return r;
     if (++n > 60) throw new Error('อ่าน SPK Pro ไม่สำเร็จ');
     return Promise.all(need.map(function (q) {

@@ -156,6 +156,13 @@
   }
   FB.spk = {
     user: function () { return spkAuth().then(function (a) { return a.currentUser ? a.currentUser.email : ''; }); },
+    /** ดูก่อนว่าถ้าดึงตอนนี้จะเปลี่ยนอะไรบ้าง (ทั้งภาคเรียน) — ไม่บันทึกอะไร */
+    preview: function () {
+      return Promise.all([core(), spkAuth()]).then(function (x) {
+        var c = x[0], u = x[1].currentUser; if (!isTeacher(auth.currentUser)) throw sess(); if (!u || !c.tx) throw new Error('ยังไม่ได้เชื่อม SPK Pro ในเครื่องนี้ หรือยังไม่ได้อัปเดตแอป');
+        return u.getIdToken().then(function (t) { return c.spkRun('adminSyncSpk', ['fb', null, true, true], { token: t, uid: u.uid }, true); });
+      }).then(function (o) { return { lines: o.r.lines, diff: o.diff }; });
+    },
     signOut: function () { return spkAuth().then(function (a) { return a.signOut(); }); },
     signIn: function (user, pw) {
       user = String(user || '').trim().toLowerCase();
