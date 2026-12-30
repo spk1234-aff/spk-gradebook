@@ -2877,6 +2877,7 @@ function shortName(n) {
   var m;
   if ((m = n.match(/^สอบ.*?ครั้งที่\s*(\d+)/))) return 'สอบ ' + m[1];
   if ((m = n.match(/^แบบฝึก(?:หัด)?(?:ที่)?\s*(\d+)/))) return 'บฝ.' + m[1];
+  if (/^แบบฝึกหัด\s*(ก่อน|หลัง)?(กลาง|ปลาย)ภาค/.test(n)) return 'แบบฝึกหัด';   // ชื่อกลุ่มอัตโนมัติ ไม่ใช่สอบกลางภาค
   if (/กลางภาค/.test(n)) return 'กลางภาค';
   if (/ปลายภาค/.test(n)) return 'ปลายภาค';
   if (/เข้าเรียน|เวลาเรียน/.test(n)) return 'เวลาเรียน';
@@ -2900,6 +2901,13 @@ function pp5Plan(items, groups) {
       if (!gc[g.id]) { gc[g.id] = { label: shortName(g.name), items: [], grp: g }; cols.push(gc[g.id]); }
       gc[g.id].items.push(it);
     });
+    if (!Object.keys(GD).length) {   // แบบเดิม (ไม่มีกลุ่มคะแนน): แบบฝึกในช่วงเดียวกันหารรวมเป็นคะแนนก้อนเดียว → 1 ช่อง (แยกช่องแล้วปัดทีละช่องจะเพี้ยน เช่น 1.67 × 3 = 5.01)
+      var xs = cols.filter(function (c) { var it = c.items[0]; return it.ex && it.as != null && Math.abs(it.as - it.full) > 1e-6; });
+      if (xs.length > 1) {
+        var one = { label: 'แบบฝึกหัด', items: xs.map(function (c) { return c.items[0]; }) };
+        cols = cols.map(function (c) { return c === xs[0] ? one : c; }).filter(function (c) { return xs.indexOf(c) < 0; });
+      }
+    }
     ['แบบฝึกหัด', 'กิจกรรม'].forEach(function (cat) {
       if (cols.length <= cap) return;
       var g = cols.filter(function (c) { return c.items.length === 1 && c.items[0].cat === cat; });
